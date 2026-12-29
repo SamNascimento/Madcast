@@ -4,6 +4,8 @@ Aplicativo nativo de Windows para jogar RPG de mesa online: chat com dados, fich
 
 É um **projeto de estudo, sem fins comerciais**, em estágio de protótipo.
 
+![Mesa vista pelo mestre, com biblioteca, som, chat com rolagens, participantes e turnos](docs/images/room.png)
+
 ## Inspiração e créditos
 
 O Madcast é inspirado no [**Firecast**](https://firecast.app/pt_br/), do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você procura uma ferramenta completa, use o original.
@@ -21,6 +23,16 @@ Este projeto é independente: não tem vínculo com o Grupo RRPG Firecast nem ap
 - **Som:** o mestre toca músicas e efeitos (MP3, WAV, M4A) para todos; cada um ajusta o próprio volume.
 
 Ainda não há mapa de combate, conversa por voz, macros, YouTube, lista pública de mesas nem painéis arrastáveis.
+
+## Telas
+
+| Tela inicial | Ficha d20 |
+| :---: | :---: |
+| <img src="docs/images/home.png" width="420" alt="Tela inicial, com opções para mestrar ou entrar em uma mesa"> | <img src="docs/images/sheet.png" width="420" alt="Ficha d20 preenchida, com atributos, ataques e botões de rolagem"> |
+
+| Turnos | Som |
+| :---: | :---: |
+| <img src="docs/images/combat.png" width="300" alt="Painel de turnos do mestre, com iniciativas, efeitos e um ator oculto dos jogadores"> | <img src="docs/images/sound.png" width="300" alt="Painel de som do mestre, com músicas, efeitos e volumes"> |
 
 ## Como rodar
 
