@@ -30,7 +30,7 @@ Requer Windows 10 ou 11 e o [SDK do .NET 10](https://dotnet.microsoft.com/downlo
 dotnet run --project src/Madcast.App
 ```
 
-Para testar sozinho, abra um segundo jogador, com dados separados, e entre em `127.0.0.1:7777`:
+Para testar sozinho, abra um segundo jogador, com dados separados, e entre em `127.0.0.1:7777` (só neste computador o código da mesa é dispensado):
 
 ```powershell
 dotnet run --project src/Madcast.App --no-build -- --profile jogador
@@ -59,11 +59,13 @@ dotnet test
 ## Jogar com outras pessoas
 
 1. O mestre marca **Aceitar jogadores de outros computadores**, define uma senha e abre a mesa. O Windows pode pedir para liberar o Madcast no firewall.
-2. Os jogadores entram com o endereço mostrado no topo da mesa.
+2. Os jogadores entram com o endereço completo mostrado no topo da mesa, como `192.168.0.10:7777#ABCD-EFGH-JKMN-PQRS`.
 
-Isso funciona direto na mesma rede. Pela internet, use uma VPN como o [Tailscale](https://tailscale.com/) e passe o endereço dela aos jogadores.
+O código depois do `#` identifica a mesa e não muda. Com ele, o app confirma que está falando com a mesa certa. Envie o endereço por um canal em que você confie.
 
-> **Atenção:** a conexão ainda é HTTP, sem criptografia. Senha, chat e áudio podem ser lidos por quem controla a rede no caminho; só a identidade do seu computador vai cifrada. Evite abrir a porta do roteador; uma VPN já criptografa o tráfego. Não reutilize senhas importantes.
+Isso funciona direto na mesma rede. Pela internet, use uma VPN como o [Tailscale](https://tailscale.com/) e troque só o IP do endereço pelo dela, mantendo o código.
+
+> **Atenção:** a conexão é cifrada, mas o app é um protótipo e não passou por auditoria independente. Prefira uma VPN a abrir a porta do roteador e não reutilize senhas importantes. A chave da mesa fica no banco dela: quem copiar essa pasta pode se passar pela mesa.
 
 ## Como o código está organizado
 
@@ -76,7 +78,7 @@ Isso funciona direto na mesma rede. Pela internet, use uma VPN como o [Tailscale
 
 O servidor roda dentro do app do mestre, mas é um projeto separado para poder ser hospedado à parte no futuro. Toda permissão é decidida nele (`RoomService`); o app só esconde botões.
 
-Cada computador tem um segredo que nunca sai dele. A mesa recebe só uma identidade derivada desse segredo e exclusiva dela, para o dono de uma mesa não conseguir se passar por você em outra. Tentativas de senha são limitadas por endereço.
+A conexão usa TLS com um certificado próprio de cada mesa, reconhecido pelo código do endereço, e não por uma autoridade. Cada computador tem um segredo que nunca sai dele: a mesa recebe só uma identidade derivada desse segredo e da chave que ela provou ter, então o dono de uma mesa não consegue se passar por você em outra. Tentativas de senha são limitadas por endereço.
 
 Rolar pela ficha de um personagem escondido não revela o nome dele: se for o mestre, só ele e o dono da ficha veem a rolagem; se for um jogador, todos veem, mas sem o nome.
 

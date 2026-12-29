@@ -1,0 +1,68 @@
+<UserControl x:Class="Madcast.App.Views.SoundView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="TrackTemplate">
+            <DockPanel Margin="0,0,6,0">
+                <Button Style="{StaticResource IconButton}" Content="&#xE768;" ToolTip="Tocar para todos" CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding Name, StringFormat=Tocar {0}}"
+                        Command="{Binding DataContext.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Tirar da lista" CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding Name, StringFormat=Tirar {0} da lista}"
+                        Command="{Binding DataContext.RemoveTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="4,0" />
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
+                <StackPanel Orientation="Horizontal" Visibility="{Binding HasMusic, Converter={StaticResource VisibleWhen}}">
+                    <Button Style="{StaticResource IconButton}" Content="&#xE769;" ToolTip="Pausar ou continuar" Command="{Binding TogglePauseCommand}" />
+                    <Button Style="{StaticResource IconButton}" Content="&#xE71A;" ToolTip="Parar música" Command="{Binding StopCommand}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Som" Style="{StaticResource PanelTitle}" />
+                <TextBlock Text="{Binding NowPlaying}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Música, só para mim" Style="{StaticResource Muted}" />
+                <Slider Maximum="1" Value="{Binding MusicVolume}" AutomationProperties.Name="Meu volume da música" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Efeitos, só para mim" Style="{StaticResource Muted}" />
+                <Slider Maximum="1" Value="{Binding EffectVolume}" AutomationProperties.Name="Meu volume dos efeitos" />
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
+            <StackPanel>
+                <DockPanel Margin="0,0,6,0">
+                    <CheckBox Content="Repetir" IsChecked="{Binding Loop}" ToolTip="Repetir a música" />
+                    <Slider Maximum="1" Value="{Binding RoomVolume, Delay=200}" VerticalAlignment="Center" Margin="8,0,0,0"
+                            ToolTip="Volume da música para todos" AutomationProperties.Name="Volume da música para todos" />
+                </DockPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="Adicionar músicas" Command="{Binding AddMusicCommand}" />
+                    <TextBlock Text="Músicas" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Music}" ItemTemplate="{StaticResource TrackTemplate}" Focusable="False" />
+                <DockPanel Margin="0,6,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="Adicionar efeitos" Command="{Binding AddEffectCommand}" />
+                    <TextBlock Text="Efeitos" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Effects}" ItemTemplate="{StaticResource TrackTemplate}" Focusable="False" />
+                <TextBlock Text="Enviando áudio…" Style="{StaticResource Muted}" Visibility="{Binding IsUploading, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

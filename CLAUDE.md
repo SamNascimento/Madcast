@@ -16,7 +16,7 @@ dotnet run --project src/Madcast.App --no-build -- --profile jogador
 ## Arquitetura
 
 - `src/Madcast.Core`: regras e contratos, sem tela nem rede.
-- `src/Madcast.Server`: mesa com SignalR, áudio por HTTP e SQLite. Roda dentro do app do mestre.
+- `src/Madcast.Server`: mesa com SignalR, áudio por HTTPS e SQLite. Roda dentro do app do mestre.
 - `src/Madcast.App`: WPF com MVVM, som e cliente de rede.
 - `tests/Madcast.Tests`: xUnit.
 
@@ -24,6 +24,7 @@ dotnet run --project src/Madcast.App --no-build -- --profile jogador
 
 - Permissão e visibilidade são decididas no servidor (`RoomService`). O app só esconde botões.
 - Dados vindos da rede não são confiáveis: valide tamanho, formato e nome de arquivo.
+- Toda conexão passa por `RoomTrust`, que confere a chave da mesa. Não crie `HttpClient` ou `HubConnection` sem ele.
 - O que um jogador não pode ver não sai do servidor.
 - Fichas são dados (`SheetTemplate`), sem tela própria por sistema.
 - Correção de bug vem com teste.
