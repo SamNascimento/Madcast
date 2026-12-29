@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Madcast.App/Madcast.App.csproj" />
+    <Project Path="src/Madcast.Core/Madcast.Core.csproj" />
+    <Project Path="src/Madcast.Server/Madcast.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Madcast.Tests/Madcast.Tests.csproj" />
+  </Folder>
+</Solution>
