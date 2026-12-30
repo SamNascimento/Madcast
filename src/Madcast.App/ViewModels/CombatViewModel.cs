@@ -10,7 +10,8 @@ public sealed partial class CombatActorViewModel(CombatViewModel combat, CombatA
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Name), nameof(Initiative), nameof(Bonus), nameof(Notes), nameof(DispositionIndex),
-        nameof(VisibilityIndex), nameof(Effects))]
+        nameof(VisibilityIndex), nameof(Effects),
+        nameof(DispositionText), nameof(DispositionIcon))]
     private CombatActor _model = actor;
 
     [ObservableProperty] private bool _isCurrent;
@@ -19,6 +20,15 @@ public sealed partial class CombatActorViewModel(CombatViewModel combat, CombatA
     public IReadOnlyList<CombatEffect> Effects => Model.Effects;
     public IReadOnlyList<string> Dispositions { get; } = ["Amigável", "Neutro", "Hostil"];
     public IReadOnlyList<string> Visibilities { get; } = ["Visível", "Protegido", "Oculto"];
+
+    public string DispositionText => Dispositions[DispositionIndex];
+
+    public string DispositionIcon => Model.Disposition switch
+    {
+        Disposition.Friend => "\uEB51",
+        Disposition.Foe => "\uE7BA",
+        _ => "\uE738",
+    };
 
     public string Name
     {

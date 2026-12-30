@@ -189,6 +189,14 @@ public sealed class AppFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_player_who_left_is_shown_as_disconnected()
+    {
+        await _ui;
+        await _player.Client.DisposeAsync();
+        await Until(() => _master.Participants.Single(p => p.Nick == "Ana").Badges.EndsWith("desconectado"));
+    }
+
+    [Fact]
     public async Task Refused_message_goes_back_to_the_input()
     {
         await _ui;

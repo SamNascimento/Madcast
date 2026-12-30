@@ -5,13 +5,14 @@
              xmlns:vm="clr-namespace:Madcast.App.ViewModels">
     <UserControl.Resources>
         <DataTemplate DataType="{x:Type vm:TableTab}">
-            <Grid Margin="0,8,0,0">
+            <Grid Margin="0,12,0,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="290" MinWidth="220" />
+                    <!-- As larguras iniciais somam menos que a janela mínima, para nada nascer cortado. -->
+                    <ColumnDefinition Width="264" MinWidth="220" />
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" MinWidth="320" />
                     <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="350" MinWidth="280" />
+                    <ColumnDefinition Width="320" MinWidth="280" />
                 </Grid.ColumnDefinitions>
                 <Grid>
                     <Grid.RowDefinitions>
@@ -28,9 +29,8 @@
                     </Border>
                 </Grid>
                 <GridSplitter Grid.Column="1" Style="{StaticResource Splitter}" />
-                <Border Grid.Column="2" Style="{StaticResource Panel}">
-                    <views:ChatView DataContext="{Binding Room.Chat}" />
-                </Border>
+                <!-- O chat tem duas superfícies próprias: o histórico e a barra de envio. -->
+                <views:ChatView Grid.Column="2" DataContext="{Binding Room.Chat}" />
                 <GridSplitter Grid.Column="3" Style="{StaticResource Splitter}" />
                 <Grid Grid.Column="4">
                     <Grid.RowDefinitions>
@@ -51,45 +51,77 @@
         <DataTemplate DataType="{x:Type vm:SheetViewModel}">
             <views:SheetView />
         </DataTemplate>
+
+        <DataTemplate x:Key="AddressGroup">
+            <Border Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,0,4,0"
+                    Visibility="{Binding ShareAddress, Converter={StaticResource VisibleWhen}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Endereço:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding ShareAddress}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copiar endereço" Click="OnCopyAddress" Margin="4,0,0,0" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
     </UserControl.Resources>
 
     <DockPanel Margin="16,12,16,16">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <Button DockPanel.Dock="Right" Content="Sair da mesa" Command="{Binding LeaveCommand}" />
-            <views:AppearancePicker DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
-            <CheckBox DockPanel.Dock="Right" Content="Moderar chat" IsChecked="{Binding IsModerated, Mode=TwoWay}" Margin="0,0,16,0"
-                      ToolTip="Só fala quem tem voz" VerticalAlignment="Center"
-                      Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" />
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,16,0"
-                        Visibility="{Binding ShareAddress, Converter={StaticResource VisibleWhen}}">
-                <TextBlock Text="Endereço:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding ShareAddress}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copiar endereço" Click="OnCopyAddress" Margin="4,0,0,0" />
+        <!-- Nome e ações em cima, abas embaixo: as duas faixas formam uma barra só. -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource PanelBrush}" CornerRadius="14,14,0,0" Padding="16,12,16,0">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox Content="Moderar chat" IsChecked="{Binding IsModerated, Mode=TwoWay}" Margin="0,0,16,0"
+                                  ToolTip="Só fala quem tem voz" VerticalAlignment="Center"
+                                  Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" />
+                        <views:AppearancePicker VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Button Content="Sair da mesa" Command="{Binding LeaveCommand}" />
+                    </StackPanel>
+                    <!-- O nome escolhe a largura primeiro e o sistema fica com o resto. A margem do nome guarda um espaço
+                         mínimo para o sistema, que entra nele pela margem negativa. -->
+                    <DockPanel HorizontalAlignment="Left" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Info.Name}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="0,0,52,0" />
+                        <TextBlock Text="{Binding Info.System}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" Margin="-40,4,0,0" />
+                    </DockPanel>
+                </DockPanel>
+
+                <Border Style="{StaticResource Card}" Margin="0,8,0,0" Visibility="{Binding IsReconnecting, Converter={StaticResource VisibleWhen}}">
+                    <TextBlock Text="A conexão caiu. Tentando voltar para a mesa…" />
+                </Border>
+                <Border Background="{DynamicResource ErrorBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,4,4,4" Margin="0,8,0,0"
+                        Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Dispensar aviso"
+                                Command="{Binding DismissErrorCommand}" />
+                        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
+                    </DockPanel>
+                </Border>
             </StackPanel>
-            <!-- O nome escolhe a largura primeiro e o sistema fica com o resto. A margem do nome guarda um espaço
-                 mínimo para o sistema, que entra nele pela margem negativa. -->
-            <DockPanel HorizontalAlignment="Left" Margin="0,0,16,0">
-                <TextBlock Text="{Binding Info.Name}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                           TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="0,0,52,0" />
-                <TextBlock Text="{Binding Info.System}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                           VerticalAlignment="Bottom" Margin="-40,0,0,4" />
-            </DockPanel>
-        </DockPanel>
-
-        <Border DockPanel.Dock="Top" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,8" Margin="0,0,0,8"
-                Visibility="{Binding IsReconnecting, Converter={StaticResource VisibleWhen}}">
-            <TextBlock Text="A conexão caiu. Tentando voltar para a mesa…" />
-        </Border>
-        <Border DockPanel.Dock="Top" Background="{DynamicResource ErrorBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,4,4,4" Margin="0,0,0,8"
-                Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Dispensar aviso"
-                        Command="{Binding DismissErrorCommand}" />
-                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
-            </DockPanel>
         </Border>
 
-        <TabControl ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
+        <TabControl x:Name="RoomTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Background="{DynamicResource PanelBrush}" CornerRadius="0,0,14,14" Padding="16,8,16,8">
+                            <DockPanel>
+                                <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"
+                                                  Content="{Binding DataContext, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ContentTemplate="{StaticResource AddressGroup}" />
+                                <TabPanel IsItemsHost="True" VerticalAlignment="Bottom" KeyboardNavigation.TabIndex="1" />
+                            </DockPanel>
+                        </Border>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"
+                                          KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local"
+                                          KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
             <TabControl.ItemContainerStyle>
                 <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
                     <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />

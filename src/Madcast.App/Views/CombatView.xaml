@@ -34,8 +34,14 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,8" Margin="0,0,8,8"
-                                    BorderThickness="3,0,0,0" BorderBrush="{DynamicResource LineBrush}">
+                                    BorderThickness="4,0,0,0" BorderBrush="{DynamicResource LineBrush}">
                                 <StackPanel>
+                                    <!-- O turno atual é dito por escrito, para não depender só da faixa e do fundo. -->
+                                    <StackPanel x:Name="CurrentMark" Orientation="Horizontal" Margin="0,0,0,4" Visibility="Collapsed">
+                                        <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"
+                                                   Margin="0,0,4,0" Foreground="{DynamicResource AccentBrush}" />
+                                        <TextBlock Text="Turno atual" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}">
                                         <TextBox Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
                                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tirar do combate" Command="{Binding RemoveCommand}" />
@@ -59,6 +65,12 @@
                                         <TextBlock x:Name="PlayerName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                     <StackPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}, ConverterParameter=not}">
+                                        <!-- Palavra e ícone: verde e vermelho sozinhos não distinguem para todos. -->
+                                        <StackPanel Orientation="Horizontal" Margin="32,0,0,0">
+                                            <TextBlock x:Name="DispositionGlyph" Text="{Binding DispositionIcon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource MutedBrush}" />
+                                            <TextBlock x:Name="DispositionLabel" Text="{Binding DispositionText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                                        </StackPanel>
                                         <TextBlock Text="{Binding Notes}" Style="{StaticResource Muted}" Visibility="{Binding Notes, Converter={StaticResource VisibleWhen}}" />
                                     </StackPanel>
 
@@ -85,15 +97,18 @@
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="0">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FriendBrush}" />
+                                    <Setter TargetName="DispositionGlyph" Property="Foreground" Value="{DynamicResource FriendBrush}" />
+                                    <Setter TargetName="DispositionLabel" Property="Foreground" Value="{DynamicResource FriendBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="2">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FoeBrush}" />
+                                    <Setter TargetName="DispositionGlyph" Property="Foreground" Value="{DynamicResource FoeBrush}" />
+                                    <Setter TargetName="DispositionLabel" Property="Foreground" Value="{DynamicResource FoeBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                     <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                                     <Setter TargetName="Card" Property="Background" Value="{DynamicResource CurrentBrush}" />
                                     <Setter TargetName="PlayerName" Property="FontWeight" Value="Bold" />
+                                    <Setter TargetName="CurrentMark" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

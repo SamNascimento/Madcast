@@ -13,7 +13,7 @@
                     <CheckBox Content="Visível para todos" IsChecked="{Binding IsPublic}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="{Binding TemplateName}" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="12,0,0,4" />
                 </StackPanel>
             </DockPanel>
@@ -23,7 +23,6 @@
                         <DataTemplate>
                             <StackPanel Margin="0,0,12,20">
                                 <TextBlock Text="{Binding Title}" Style="{StaticResource PanelTitle}" />
-                                <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,8,0,4" />
                                 <ItemsControl ItemsSource="{Binding Fields}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -37,7 +36,7 @@
                                                             AutomationProperties.Name="{Binding Label, StringFormat=Rolar {0}}"
                                                             Visibility="{Binding CanRoll, Converter={StaticResource VisibleWhen}}" />
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding ModifierText}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,4,0"
-                                                               Foreground="{DynamicResource AccentBrush}" Visibility="{Binding ShowsModifier, Converter={StaticResource VisibleWhen}}" />
+                                                               Visibility="{Binding ShowsModifier, Converter={StaticResource VisibleWhen}}" />
                                                     <TextBox x:Name="Box" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
                                                              MaxLength="20000" AutomationProperties.Name="{Binding Label}" />
                                                 </DockPanel>

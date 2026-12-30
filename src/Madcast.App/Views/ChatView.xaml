@@ -6,28 +6,44 @@
     <UserControl.Resources>
         <DataTemplate DataType="{x:Type vm:ChatMessageViewModel}">
             <DockPanel Margin="0,4,8,4">
-                <TextBlock Text="{Binding Time}" Style="{StaticResource Muted}" FontSize="12" Width="38" Margin="0,4,0,0" DockPanel.Dock="Left" />
+                <TextBlock Text="{Binding Time}" Style="{StaticResource Muted}" Width="40" Margin="0,4,0,0" DockPanel.Dock="Left" />
                 <Grid>
-                    <TextBlock x:Name="Line" TextWrapping="Wrap" FontSize="14">
-                        <Run x:Name="Author" Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" /><Run x:Name="Gap" Text="  " /><Run Text="{Binding Text, Mode=OneTime}" />
-                    </TextBlock>
-                    <Border x:Name="Roll" Visibility="Collapsed" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,8">
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding RollTotal}" FontSize="28" FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                            <StackPanel>
-                                <TextBlock TextWrapping="Wrap">
-                                    <Run Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rolou " Foreground="{DynamicResource MutedBrush}" /><Run Text="{Binding RollLabel, Mode=OneTime}" />
-                                </TextBlock>
-                                <TextBlock Text="{Binding RollBreakdown}" Style="{StaticResource Muted}" />
+                    <!-- Sussurro vira um cartão; as outras mensagens ficam sem fundo nem margem interna. -->
+                    <Border x:Name="Bubble" CornerRadius="{StaticResource CardCornerRadius}">
+                        <StackPanel>
+                            <StackPanel x:Name="Tag" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,4">
+                                <TextBlock x:Name="TagIcon" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"
+                                           Margin="0,0,4,0" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="TagText" Style="{StaticResource Muted}" FontWeight="SemiBold" />
                             </StackPanel>
-                        </DockPanel>
+                            <TextBlock x:Name="Line" TextWrapping="Wrap" FontSize="14">
+                                <Run x:Name="Author" Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" /><Run x:Name="Gap" Text="  " /><Run Text="{Binding Text, Mode=OneTime}" />
+                            </TextBlock>
+                        </StackPanel>
                     </Border>
+                    <!-- A largura é limitada para o total não ficar longe do texto em telas muito largas. -->
+                    <Grid x:Name="Roll" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition MaxWidth="560" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding RollTotal}" FontSize="28" FontWeight="Bold"
+                                           VerticalAlignment="Center" Margin="16,0,0,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap">
+                                        <Run Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rolou " Foreground="{DynamicResource MutedBrush}" /><Run Text="{Binding RollLabel, Mode=OneTime}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding RollBreakdown}" Style="{StaticResource Muted}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
                 </Grid>
             </DockPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Roll}">
-                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Bubble" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Roll" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Action}">
@@ -36,15 +52,23 @@
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Narration}">
                     <Setter TargetName="Author" Property="Text" Value="" />
                     <Setter TargetName="Gap" Property="Text" Value="" />
+                    <Setter TargetName="Tag" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Tag" Property="HorizontalAlignment" Value="Center" />
+                    <Setter TargetName="TagText" Property="Text" Value="Narração" />
                     <Setter TargetName="Line" Property="FontStyle" Value="Italic" />
                     <Setter TargetName="Line" Property="FontSize" Value="15" />
                     <Setter TargetName="Line" Property="TextAlignment" Value="Center" />
-                    <Setter TargetName="Line" Property="Margin" Value="0,8" />
+                    <Setter TargetName="Bubble" Property="Padding" Value="0,8" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Npc}">
                     <Setter TargetName="Author" Property="Foreground" Value="{DynamicResource FoeBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Whisper}">
+                    <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource RaisedBrush}" />
+                    <Setter TargetName="Bubble" Property="Padding" Value="12,8" />
+                    <Setter TargetName="Tag" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="TagIcon" Property="Text" Value="&#xE72E;" />
+                    <Setter TargetName="TagText" Property="Text" Value="Em particular" />
                     <Setter TargetName="Author" Property="Foreground" Value="{DynamicResource WhisperBrush}" />
                     <Setter TargetName="Line" Property="Foreground" Value="{DynamicResource WhisperBrush}" />
                 </DataTrigger>
@@ -58,45 +82,50 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
-                            Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
-                    <TextBlock Text="Falar como" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox ItemsSource="{Binding Personas}" SelectedIndex="{Binding PersonaIndex}" Style="{StaticResource CompactCombo}" Width="110" ToolTip="Falar como" />
-                    <Grid Width="140" Margin="8,0,0,0" Visibility="{Binding IsNpc, Converter={StaticResource VisibleWhen}}">
-                        <TextBox Text="{Binding NpcName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" ToolTip="Nome do NPC" MaxLength="80" />
-                        <TextBlock Text="Nome do NPC" Style="{StaticResource Hint}" Visibility="{Binding NpcName, Converter={StaticResource VisibleWhen}, ConverterParameter=not}" />
-                    </Grid>
-                </StackPanel>
-                <ItemsControl ItemsSource="{Binding Dice}" Focusable="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Padding="8,4" Margin="0,0,4,4" FontSize="12" CommandParameter="{Binding}"
-                                    AutomationProperties.Name="{Binding StringFormat=Rolar d{0}}"
-                                    Command="{Binding DataContext.RollDieCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                <TextBlock Text="{Binding StringFormat=d{0}}" />
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </DockPanel>
-            <DockPanel Margin="0,8,0,0">
-                <Button DockPanel.Dock="Right" Content="Enviar" Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Margin="8,0,0,0" />
-                <TextBox x:Name="InputBox" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" PreviewKeyDown="OnInputKeyDown"
-                         AutomationProperties.Name="Mensagem">
-                    <TextBox.InputBindings>
-                        <KeyBinding Key="Enter" Command="{Binding SendCommand}" />
-                    </TextBox.InputBindings>
-                </TextBox>
-            </DockPanel>
-            <TextBlock Text="/r 2d6+3 rola dados · /w nick fala em particular · /ajuda mostra todos" Style="{StaticResource Muted}" Margin="4,8,0,0" />
-        </StackPanel>
-        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" ScrollChanged="OnScrollChanged">
-            <ItemsControl ItemsSource="{Binding Messages}" Focusable="False" AutomationProperties.Name="Histórico do chat" />
-        </ScrollViewer>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Padding="12" Margin="0,12,0,0">
+            <StackPanel>
+                <!-- Quando falta largura, o "Falar como" desce inteiro, em vez de espremer os dados em várias linhas. -->
+                <WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Dice}" Focusable="False" Margin="0,0,12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Padding="8,4" Margin="0,0,4,4" FontSize="12" CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding StringFormat=Rolar d{0}}"
+                                        Command="{Binding DataContext.RollDieCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <TextBlock Text="{Binding StringFormat=d{0}}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4"
+                                Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
+                        <TextBlock Text="Falar como" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox ItemsSource="{Binding Personas}" SelectedIndex="{Binding PersonaIndex}" Style="{StaticResource CompactCombo}" Width="112" ToolTip="Falar como" />
+                        <Grid Width="140" Margin="8,0,0,0" Visibility="{Binding IsNpc, Converter={StaticResource VisibleWhen}}">
+                            <TextBox Text="{Binding NpcName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" ToolTip="Nome do NPC" MaxLength="80" />
+                            <TextBlock Text="Nome do NPC" Style="{StaticResource Hint}" Visibility="{Binding NpcName, Converter={StaticResource VisibleWhen}, ConverterParameter=not}" />
+                        </Grid>
+                    </StackPanel>
+                </WrapPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Enviar" Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Margin="8,0,0,0" />
+                    <TextBox x:Name="InputBox" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" PreviewKeyDown="OnInputKeyDown"
+                             AutomationProperties.Name="Mensagem">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SendCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <TextBlock Text="/r 2d6+3 rola dados · /w nick fala em particular · /ajuda mostra todos" Style="{StaticResource Muted}" Margin="4,8,0,0" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Panel}" Padding="16,12,8,12">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" ScrollChanged="OnScrollChanged">
+                <ItemsControl ItemsSource="{Binding Messages}" Focusable="False" AutomationProperties.Name="Histórico do chat" />
+            </ScrollViewer>
+        </Border>
     </DockPanel>
 </UserControl>

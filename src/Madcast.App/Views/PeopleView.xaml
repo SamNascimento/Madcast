@@ -44,12 +44,14 @@
                                                 </StackPanel>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <DockPanel>
-                                                        <TextBlock DockPanel.Dock="Right" FontSize="12">
+                                                        <TextBlock DockPanel.Dock="Right" FontSize="14">
                                                             <Run Text="{Binding Current, Mode=OneTime}" FontWeight="SemiBold" /><Run Text="/" /><Run Text="{Binding Max, Mode=OneTime}" />
                                                         </TextBlock>
                                                         <TextBlock Text="{Binding Name}" Style="{StaticResource Muted}" TextWrapping="NoWrap" />
                                                     </DockPanel>
-                                                    <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Margin="0,4,0,0"
+                                                    <!-- A borda transparente importa: o modelo do Fluent pinta o preenchimento com ela. -->
+                                                    <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Margin="0,4,0,0" Height="8"
+                                                                 Foreground="{DynamicResource BarBrush}" Background="{DynamicResource LineBrush}" BorderBrush="Transparent"
                                                                  AutomationProperties.Name="{Binding Name}" />
                                                 </StackPanel>
                                             </DockPanel>
@@ -82,11 +84,6 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
-                        <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding IsOnline}" Value="False">
-                                <Setter TargetName="Card" Property="Opacity" Value="0.6" />
-                            </DataTrigger>
-                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

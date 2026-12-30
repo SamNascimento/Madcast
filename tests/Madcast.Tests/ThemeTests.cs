@@ -10,6 +10,7 @@ using System.Xml.Linq;
 using Madcast.App.Services;
 using Madcast.App.ViewModels;
 using Madcast.App.Views;
+using Madcast.Core.Combat;
 
 namespace Madcast.Tests;
 
@@ -150,6 +151,7 @@ public class PaletteTests
             pairs.Add(theme, "OnAccent", "Accent");
             pairs.Add(theme, "OnSelection", "Selection");
             pairs.Add(theme, "OnAccent", "AccentPressed");
+            pairs.Add(theme, "Text", "Error");
         }
         return pairs;
     }
@@ -178,6 +180,18 @@ public class PaletteTests
             var contrast = (Math.Max(selection, background) + 0.05) / (Math.Min(selection, background) + 0.05);
             Assert.True(contrast >= 2.8, $"Selection sobre {name} ({theme}): {contrast:0.00}:1.");
         }
+    }
+
+    /// <summary>A barra não é texto, e a WCAG pede 3:1 para partes gráficas.</summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void Bars_stand_out_from_their_track(string theme)
+    {
+        var palette = Read(theme);
+        var (bar, track) = (Luminance(palette["BarBrush"]), Luminance(palette["LineBrush"]));
+        var contrast = (Math.Max(bar, track) + 0.05) / (Math.Min(bar, track) + 0.05);
+        Assert.True(contrast >= 4, $"BarBrush sobre LineBrush ({theme}): {contrast:0.00}:1.");
     }
 
     /// <summary>Luminância relativa, como a WCAG define.</summary>
@@ -368,6 +382,68 @@ public class ThemeServiceTests
         window.Close();
     });
 
+    private static RoomViewModel OfflineRoom(TemporaryDirectory directory)
+    {
+        var settings = AppSettings.Load(null, directory.Path);
+        var client = new RoomClient(new RoomEndpoint(new Uri("https://127.0.0.1:1"), null),
+            new RoomCredentials("Ana", "", settings.ClientSecret, null), settings.AudioCacheDirectory);
+        return new RoomViewModel(client, settings, new AppFlowTests.FakeDialogs(), null, "127.0.0.1:7777#ABCD-EFGH-JKMN-PQRS");
+    }
+
+    [Fact]
+    public void Switching_keeps_the_table_what_was_typed_and_the_column_widths() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var directory = new TemporaryDirectory();
+        using var themes = new ThemeService(Application.Current);
+        themes.Apply(ThemePreference.Dark);
+        var view = new RoomView { DataContext = OfflineRoom(directory) };
+        Lay(view, 1400);
+        var chat = Find<ChatView>(view, _ => true)!;
+        var input = Find<TextBox>(chat, box => box.Name == "InputBox")!;
+        input.Text = "ainda escrevendo";
+        var columns = Find<Grid>(view, grid => grid.ColumnDefinitions.Count == 5)!;
+        columns.ColumnDefinitions[0].Width = new GridLength(320);
+
+        themes.Apply(ThemePreference.Light);
+        Lay(view, 1400);
+        Assert.Same(chat, Find<ChatView>(view, _ => true));
+        Assert.Same(input, Find<TextBox>(view, box => box.Name == "InputBox"));
+        Assert.Equal("ainda escrevendo", input.Text);
+        Assert.Equal(320, columns.ColumnDefinitions[0].ActualWidth);
+    });
+
+    [Fact]
+    public void Current_turn_and_disposition_are_written_out() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var directory = new TemporaryDirectory();
+        var room = OfflineRoom(directory);
+        room.Combat.Apply(new CombatState
+        {
+            Round = 1,
+            CurrentActorId = "a",
+            Actors =
+            [
+                new CombatActor { Id = "a", Name = "Guardião", Disposition = Disposition.Foe },
+                new CombatActor { Id = "b", Name = "Lia", Disposition = Disposition.Friend },
+            ],
+        });
+        var view = new CombatView { DataContext = room.Combat };
+        Lay(view, 350);
+
+        Assert.NotNull(Find<TextBlock>(view, t => t.Text == "Hostil" && t.IsVisible()));
+        Assert.NotNull(Find<TextBlock>(view, t => t.Text == "Amigável" && t.IsVisible()));
+        var marks = new List<TextBlock>();
+        Find<TextBlock>(view, t =>
+        {
+            if (t.Text == "Turno atual" && t.IsVisible())
+                marks.Add(t);
+            return false;
+        });
+        Assert.Single(marks);
+    });
+
     /// <summary>
     /// O WPF só avisa que a lista fechou depois da animação, por um temporizador. Conferir antes disso
     /// daria um resultado diferente conforme a velocidade do computador.
@@ -491,6 +567,20 @@ public class ThemeServiceTests
         Assert.True(Right(name) <= system.TranslatePoint(new Point(), view).X);
         Assert.True(Right(system) <= address.TranslatePoint(new Point(), view).X);
     });
+}
+
+/// <summary>Sem janela, <c>IsVisible</c> é sempre falso; isto olha a visibilidade declarada até a raiz.</summary>
+internal static class Visible
+{
+    public static bool IsVisible(this DependencyObject element)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is UIElement { Visibility: not Visibility.Visible })
+                return false;
+        }
+        return true;
+    }
 }
 
 /// <summary>Lê o XAML como texto para que um valor fora da escala não entre em nenhuma tela.</summary>

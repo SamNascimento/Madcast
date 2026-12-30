@@ -17,5 +17,7 @@
     <SolidColorBrush x:Key="FriendBrush" Color="#6FD39B" />
     <SolidColorBrush x:Key="FoeBrush" Color="#FF8A8A" />
     <SolidColorBrush x:Key="WhisperBrush" Color="#C9AEFF" />
+    <!-- Barras de vida e afins: cor própria, para o âmbar ficar só na ação principal. -->
+    <SolidColorBrush x:Key="BarBrush" Color="#8FA3D9" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#4A2028" />
 </ResourceDictionary>
