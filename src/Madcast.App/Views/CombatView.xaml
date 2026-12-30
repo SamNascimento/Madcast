@@ -7,7 +7,7 @@
                 <Button Style="{StaticResource IconButton}" Content="&#xE716;" ToolTip="Adicionar todos os jogadores" Command="{Binding AddAllPlayersCommand}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE8B1;" ToolTip="Rolar todas as iniciativas" Command="{Binding RollInitiativesCommand}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Encerrar combate" Command="{Binding ClearCommand}" />
-                <Button Content="Próximo turno" Padding="10,4" FontSize="12" Margin="4,0,0,0" Style="{DynamicResource AccentButtonStyle}" Command="{Binding NextTurnCommand}" />
+                <Button Content="Próximo turno" Padding="12,4" FontSize="12" Margin="4,0,0,0" Style="{StaticResource PrimaryButton}" Command="{Binding NextTurnCommand}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="Turnos" Style="{StaticResource PanelTitle}" VerticalAlignment="Top" />
@@ -15,10 +15,11 @@
             </StackPanel>
         </DockPanel>
 
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
-            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" Margin="6,0,0,0" Padding="10,4" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}"
+                   KeyboardNavigation.TabNavigation="Local">
+            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" KeyboardNavigation.TabIndex="1" Margin="8,0,0,0" Padding="12,4" />
             <Grid>
-                <TextBox Text="{Binding NewActorName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" MaxLength="80" ToolTip="Nome do novo ator">
+                <TextBox Text="{Binding NewActorName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" MaxLength="80" ToolTip="Nome do novo ator" KeyboardNavigation.TabIndex="0">
                     <TextBox.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding AddActorCommand}" />
                     </TextBox.InputBindings>
@@ -33,14 +34,20 @@
                 <ItemsControl ItemsSource="{Binding Actors}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,6,6"
-                                    BorderThickness="3,0,0,0" BorderBrush="{DynamicResource LineBrush}">
+                            <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,8" Margin="0,0,8,8"
+                                    BorderThickness="4,0,0,0" BorderBrush="{DynamicResource LineBrush}">
                                 <StackPanel>
-                                    <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}">
-                                        <TextBox Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tirar do combate" Command="{Binding RemoveCommand}" />
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE945;" ToolTip="Adicionar efeito" Command="{Binding AddEffectCommand}" />
-                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Margin="4,0" MaxLength="80" ToolTip="Nome do ator" />
+                                    <!-- O turno atual é dito por escrito, para não depender só da faixa e do fundo. -->
+                                    <StackPanel x:Name="CurrentMark" Orientation="Horizontal" Margin="0,0,0,4" Visibility="Collapsed">
+                                        <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"
+                                                   Margin="0,0,4,0" Foreground="{DynamicResource AccentBrush}" />
+                                        <TextBlock Text="Turno atual" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                    <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" KeyboardNavigation.TabNavigation="Local">
+                                        <TextBox KeyboardNavigation.TabIndex="0" Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tirar do combate" KeyboardNavigation.TabIndex="3" Command="{Binding RemoveCommand}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE945;" ToolTip="Adicionar efeito" KeyboardNavigation.TabIndex="2" Command="{Binding AddEffectCommand}" />
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Margin="4,0" MaxLength="80" ToolTip="Nome do ator" KeyboardNavigation.TabIndex="1" />
                                     </DockPanel>
                                     <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" Margin="0,4,0,0">
                                         <TextBox Text="{Binding Bonus, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Bônus de iniciativa" />
@@ -59,6 +66,12 @@
                                         <TextBlock x:Name="PlayerName" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                     <StackPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}, ConverterParameter=not}">
+                                        <!-- Palavra e ícone: verde e vermelho sozinhos não distinguem para todos. -->
+                                        <StackPanel Orientation="Horizontal" Margin="32,0,0,0">
+                                            <TextBlock x:Name="DispositionGlyph" Text="{Binding DispositionIcon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource MutedBrush}" />
+                                            <TextBlock x:Name="DispositionLabel" Text="{Binding DispositionText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                                        </StackPanel>
                                         <TextBlock Text="{Binding Notes}" Style="{StaticResource Muted}" Visibility="{Binding Notes, Converter={StaticResource VisibleWhen}}" />
                                     </StackPanel>
 
@@ -68,12 +81,12 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Background="{DynamicResource PanelBrush}" CornerRadius="4" Padding="8,2,4,2" Margin="0,4,4,0">
+                                                <Border Background="{DynamicResource PanelBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,4,4,4" Margin="0,4,4,0">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock FontSize="12" VerticalAlignment="Center" Margin="0,2,4,2">
+                                                        <TextBlock FontSize="12" VerticalAlignment="Center" Margin="0,4,4,4">
                                                             <Run Text="{Binding Name, Mode=OneTime}" /><Run Text=" · " /><Run Text="{Binding RoundsLeft, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rod." />
                                                         </TextBlock>
-                                                        <Button Style="{StaticResource IconButton}" Width="20" Height="20" FontSize="9" Content="&#xE711;" ToolTip="Remover efeito" CommandParameter="{Binding}"
+                                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="12" Content="&#xE711;" ToolTip="Remover efeito" CommandParameter="{Binding}"
                                                                 Command="{Binding DataContext.RemoveEffectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 Visibility="{Binding DataContext.IsMaster, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleWhen}}" />
                                                     </StackPanel>
@@ -85,15 +98,18 @@
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="0">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FriendBrush}" />
+                                    <Setter TargetName="DispositionGlyph" Property="Foreground" Value="{DynamicResource FriendBrush}" />
+                                    <Setter TargetName="DispositionLabel" Property="Foreground" Value="{DynamicResource FriendBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="2">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FoeBrush}" />
+                                    <Setter TargetName="DispositionGlyph" Property="Foreground" Value="{DynamicResource FoeBrush}" />
+                                    <Setter TargetName="DispositionLabel" Property="Foreground" Value="{DynamicResource FoeBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                     <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                                     <Setter TargetName="Card" Property="Background" Value="{DynamicResource CurrentBrush}" />
                                     <Setter TargetName="PlayerName" Property="FontWeight" Value="Bold" />
+                                    <Setter TargetName="CurrentMark" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

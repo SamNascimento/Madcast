@@ -57,7 +57,7 @@ public sealed partial class ParticipantViewModel(RoomViewModel room, Participant
         },
         Model.HasVoice ? "com voz" : null,
         Model.IsMuted ? "silenciado" : null,
-        Model.IsOnline ? null : "offline",
+        Model.IsOnline ? null : "desconectado",
     }.Where(text => text is not null));
 
     /// <summary>Permissões dependem de quem está vendo, que só é conhecido depois de entrar.</summary>

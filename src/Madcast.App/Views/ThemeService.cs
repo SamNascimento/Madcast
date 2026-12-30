@@ -13,17 +13,22 @@ public sealed class ThemeService : IThemeService, IDisposable
 {
     private const string FluentPath = "/PresentationFramework.Fluent;component/Themes/";
     private const string PalettePath = "Themes/Colors.";
+    private const string StylesPath = "Themes/Madcast.xaml";
 
     private readonly Application _application;
     private readonly Func<bool> _isWindowsLight;
     private readonly Func<bool> _isHighContrast;
+    private readonly Func<bool> _isTransparencyAllowed;
     private ThemePreference _preference;
-    private (bool IsLight, bool IsHighContrast)? _applied;
+    private (bool IsLight, bool IsHighContrast, bool IsTranslucent)? _applied;
 
     /// <param name="isWindowsLight">Substitui a leitura do Windows nos testes.</param>
     /// <param name="isHighContrast">Substitui a leitura do alto contraste nos testes.</param>
-    public ThemeService(Application application, Func<bool>? isWindowsLight = null, Func<bool>? isHighContrast = null)
+    /// <param name="isTransparencyAllowed">Substitui, nos testes, a pergunta se o vidro pode ser usado.</param>
+    public ThemeService(Application application, Func<bool>? isWindowsLight = null, Func<bool>? isHighContrast = null,
+        Func<bool>? isTransparencyAllowed = null)
     {
+        _isTransparencyAllowed = isTransparencyAllowed ?? ReadTransparency;
         _application = application;
         _isWindowsLight = isWindowsLight ?? ReadWindowsTheme;
         _isHighContrast = isHighContrast ?? (() => SystemParameters.HighContrast);
@@ -67,20 +72,27 @@ public sealed class ThemeService : IThemeService, IDisposable
             _ => _isWindowsLight(),
         };
         var isHighContrast = _isHighContrast();
-        if (_applied == (isLight, isHighContrast))
+        var isTranslucent = !isHighContrast && _isTransparencyAllowed();
+        if (_applied == (isLight, isHighContrast, isTranslucent))
             return;
         if (_applied is null)
             KeepStyles();
 
         var name = isLight ? "Light" : "Dark";
-        var palette = Load($"pack://application:,,,/Madcast;component/{PalettePath}{name}.xaml");
+        var colors = isHighContrast ? "HighContrast" : name;
+        var palette = Load($"pack://application:,,,/Madcast;component/{PalettePath}{colors}.xaml");
         // No alto contraste valem as cores que a pessoa escolheu no Windows, em pares de fundo e texto.
         if (!isHighContrast)
             AccentTheme.AddTo(palette);
+        if (!isTranslucent)
+        {
+            palette["BackdropBrush"] = palette["WindowBrush"];
+            palette["ChromeBrush"] = palette["PanelBrush"];
+        }
         // A paleta entra primeiro porque o Fluent lê a cor de destaque ao carregar.
         Replace(PalettePath, palette);
         Replace(FluentPath, Load($"pack://application:,,,{FluentPath}Fluent.{(isHighContrast ? "HC" : name)}.xaml"));
-        _applied = (isLight, isHighContrast);
+        _applied = (isLight, isHighContrast, isTranslucent);
     }
 
     /// <summary>
@@ -97,7 +109,9 @@ public sealed class ThemeService : IThemeService, IDisposable
             if (fluent[key] is Style style)
                 styles.Add(key, style);
         }
-        _application.Resources.MergedDictionaries.Add(styles);
+        // Antes dos estilos do app, que ampliam os do Fluent e precisam prevalecer.
+        var merged = _application.Resources.MergedDictionaries;
+        merged.Insert(merged.IndexOf(Find(StylesPath)), styles);
     }
 
     private static ResourceDictionary Load(string address) => new() { Source = new Uri(address) };
@@ -114,6 +128,14 @@ public sealed class ThemeService : IThemeService, IDisposable
 
     private ResourceDictionary Find(string path) =>
         _application.Resources.MergedDictionaries.Last(d => d.Source?.OriginalString.Contains(path) == true);
+
+    /// <summary>
+    /// O Mica que o WPF aplica só existe a partir do Windows 11 22H2, e a pessoa pode desligar a
+    /// transparência. Nos dois casos uma cor translúcida ficaria sobre um fundo preto.
+    /// </summary>
+    private static bool ReadTransparency() =>
+        OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621)
+        && Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 1) is not 0;
 
     /// <summary>Sem o valor no registro, o Windows mostra os aplicativos claros.</summary>
     private static bool ReadWindowsTheme() =>

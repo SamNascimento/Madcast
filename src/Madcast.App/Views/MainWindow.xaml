@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:Madcast.App.Views"
         xmlns:vm="clr-namespace:Madcast.App.ViewModels"
         Title="Madcast" Width="1360" Height="840" MinWidth="980" MinHeight="620"
-        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextBrush}"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:HomeViewModel}">

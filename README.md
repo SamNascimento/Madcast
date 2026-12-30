@@ -25,6 +25,8 @@ O logo foi desenhado para este projeto, inspirado em uma ilustração de [Franci
 - **Status:** barras e linha de status por jogador.
 - **Turnos:** iniciativa, rodadas, efeitos com duração e atores ocultos dos jogadores.
 - **Som:** o mestre toca músicas e efeitos (MP3, WAV, M4A) para todos; cada um ajusta o próprio volume.
+- **Aparência:** temas claro, escuro ou igual ao Windows. No Windows 11 22H2 ou mais novo, o fundo da janela, o cabeçalho e a barra de envio são translúcidos; no Windows 10, com a transparência desligada ou em alto contraste, ficam sólidos.
+- **Acessibilidade:** alto contraste com as cores escolhidas no Windows e controles com nome para o Narrador. Pelo teclado, Tab percorre a tela, as setas redimensionam os painéis (com o divisor em foco) e Shift+F10 abre o menu de um item da biblioteca. Ainda não há teste completo com leitor de tela.
 
 Ainda não há mapa de combate, conversa por voz, macros, YouTube, lista pública de mesas nem painéis arrastáveis.
 

@@ -15,9 +15,7 @@ public sealed class Dialogs : IDialogs
         return window.ShowDialog() == true ? window.Result : null;
     }
 
-    public bool Confirm(string message) =>
-        MessageBox.Show(Owner!, message, "Madcast", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
-            == MessageBoxResult.Yes;
+    public bool Confirm(string message) => new ConfirmWindow(message) { Owner = Owner }.ShowDialog() == true;
 
     public IReadOnlyList<string> PickAudioFiles()
     {

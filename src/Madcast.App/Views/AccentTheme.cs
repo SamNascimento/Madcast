@@ -18,7 +18,8 @@ internal static class AccentTheme
 
     // O Fluent põe preto ou branco puro sobre o destaque, sem saber qual é a cor de verdade.
     private static readonly string[] Foregrounds =
-        ["AccentButtonForeground", "AccentButtonForegroundPointerOver", "CheckBoxCheckGlyphForeground"];
+        ["AccentButtonForeground", "AccentButtonForegroundPointerOver", "AccentButtonForegroundPressed",
+        "CheckBoxCheckGlyphForeground"];
 
     /// <summary>
     /// Grava as substituições na própria paleta. Assim elas saem junto com ela na troca de tema, sem
@@ -32,6 +33,9 @@ internal static class AccentTheme
 
         // O Fluent usa a cor base só como fundo de seleção.
         palette[SystemColors.AccentColorKey] = ((SolidColorBrush)palette["SelectionBrush"]).Color;
+
+        // O Fluent deixa o botão pressionado translúcido, com o texto também: os dois somados não se leem.
+        palette["AccentButtonBackgroundPressed"] = palette["AccentPressedBrush"];
 
         foreach (var key in Foregrounds)
             palette[key] = palette["OnAccentBrush"];

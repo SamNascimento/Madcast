@@ -2,17 +2,28 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Azul-noite com âmbar. As duas paletas precisam ter as mesmas chaves. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#101218" />
+    <!-- Vidro: deixam o Mica aparecer atrás da janela e das barras. Sem suporte, o ThemeService os troca por cores sólidas. -->
+    <SolidColorBrush x:Key="BackdropBrush" Color="#99101218" />
+    <SolidColorBrush x:Key="ChromeBrush" Color="#B31A1D27" />
     <SolidColorBrush x:Key="PanelBrush" Color="#1A1D27" />
     <SolidColorBrush x:Key="RaisedBrush" Color="#252936" />
     <SolidColorBrush x:Key="CurrentBrush" Color="#342F27" />
+    <!-- Contorno de painéis e cartões, visível só no alto contraste. -->
+    <SolidColorBrush x:Key="OutlineBrush" Color="#00000000" />
     <SolidColorBrush x:Key="LineBrush" Color="#323749" />
     <SolidColorBrush x:Key="TextBrush" Color="#F2F1F6" />
     <SolidColorBrush x:Key="MutedBrush" Color="#AEB3C5" />
     <SolidColorBrush x:Key="AccentBrush" Color="#EDB653" />
     <SolidColorBrush x:Key="OnAccentBrush" Color="#1A1305" />
-    <SolidColorBrush x:Key="SelectionBrush" Color="#6B501E" />
+    <!-- Fundo do botão principal pressionado: o do Fluent fica abaixo de 4,5:1. -->
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#D19A38" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#B8892F" />
+    <SolidColorBrush x:Key="OnSelectionBrush" Color="#101218" />
     <SolidColorBrush x:Key="FriendBrush" Color="#6FD39B" />
     <SolidColorBrush x:Key="FoeBrush" Color="#FF8A8A" />
     <SolidColorBrush x:Key="WhisperBrush" Color="#C9AEFF" />
+    <!-- Barras de vida e afins: cor própria, para o âmbar ficar só na ação principal. -->
+    <SolidColorBrush x:Key="BarBrush" Color="#8FA3D9" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#323749" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#4A2028" />
 </ResourceDictionary>

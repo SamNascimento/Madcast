@@ -10,6 +10,8 @@ using System.Xml.Linq;
 using Madcast.App.Services;
 using Madcast.App.ViewModels;
 using Madcast.App.Views;
+using Madcast.Core.Combat;
+using Microsoft.Win32;
 
 namespace Madcast.Tests;
 
@@ -139,6 +141,9 @@ public class PaletteTests
     [Fact]
     public void Both_have_the_same_keys() => Assert.Equal(Read("Dark").Keys.Order(), Read("Light").Keys.Order());
 
+    [Fact]
+    public void High_contrast_has_the_same_keys() => Assert.Equal(Read("Dark").Keys.Order(), Read("HighContrast").Keys.Order());
+
     public static TheoryData<string, string, string> TextPairs()
     {
         var pairs = new TheoryData<string, string, string>();
@@ -148,7 +153,9 @@ public class PaletteTests
                 foreach (var background in new[] { "Window", "Panel", "Raised", "Current" })
                     pairs.Add(theme, text, background);
             pairs.Add(theme, "OnAccent", "Accent");
-            pairs.Add(theme, "Text", "Selection");
+            pairs.Add(theme, "OnSelection", "Selection");
+            pairs.Add(theme, "OnAccent", "AccentPressed");
+            pairs.Add(theme, "Text", "Error");
         }
         return pairs;
     }
@@ -161,6 +168,65 @@ public class PaletteTests
         var (first, second) = (Luminance(palette[text + "Brush"]), Luminance(palette[background + "Brush"]));
         var contrast = (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
         Assert.True(contrast >= MinimumContrast, $"{text} sobre {background} ({theme}): {contrast:0.00}:1.");
+    }
+
+    /// <summary>O realce precisa aparecer contra o fundo, não só deixar o texto legível.</summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void Selection_stands_out_from_the_surfaces(string theme)
+    {
+        var palette = Read(theme);
+        var selection = Luminance(palette["SelectionBrush"]);
+        foreach (var name in new[] { "Panel", "Raised" })
+        {
+            var background = Luminance(palette[name + "Brush"]);
+            var contrast = (Math.Max(selection, background) + 0.05) / (Math.Min(selection, background) + 0.05);
+            Assert.True(contrast >= 2.8, $"Selection sobre {name} ({theme}): {contrast:0.00}:1.");
+        }
+    }
+
+    /// <summary>A barra não é texto, e a WCAG pede 3:1 para partes gráficas.</summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void Bars_stand_out_from_their_track(string theme)
+    {
+        var palette = Read(theme);
+        var (bar, track) = (Luminance(palette["BarBrush"]), Luminance(palette["TrackBrush"]));
+        var contrast = (Math.Max(bar, track) + 0.05) / (Math.Min(bar, track) + 0.05);
+        Assert.True(contrast >= 4, $"BarBrush sobre TrackBrush ({theme}): {contrast:0.00}:1.");
+    }
+
+    /// <summary>
+    /// O pior fundo que o Mica costuma dar: a tinta dele, a 80%, sobre um papel de parede branco no tema
+    /// escuro e preto no claro. É uma estimativa, porque o Windows não publica essa composição.
+    /// </summary>
+    [Theory]
+    [InlineData("Dark", "#202020", "#FFFFFF")]
+    [InlineData("Light", "#F3F3F3", "#000000")]
+    public void Text_is_readable_over_the_glass(string theme, string tint, string wallpaper)
+    {
+        var palette = Read(theme);
+        var backdrop = Over(palette["BackdropBrush"], Over("#CC" + tint[1..], wallpaper));
+        foreach (var background in new[] { backdrop, Over(palette["ChromeBrush"], backdrop) })
+        {
+            foreach (var text in new[] { "Text", "Muted" })
+            {
+                var (first, second) = (Luminance(palette[text + "Brush"]), Luminance(background));
+                var contrast = (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
+                Assert.True(contrast >= MinimumContrast, $"{text} sobre {background} ({theme}): {contrast:0.00}:1.");
+            }
+        }
+    }
+
+    /// <summary>A cor que se vê ao pintar <paramref name="top"/> (#AARRGGBB) sobre uma cor opaca.</summary>
+    private static string Over(string top, string bottom)
+    {
+        static int Channel(string color, int start) => int.Parse(color.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var alpha = Channel(top, 1) / 255d;
+        return "#" + string.Concat(new[] { 0, 2, 4 }.Select(i =>
+            ((int)Math.Round(Channel(top, 3 + i) * alpha + Channel(bottom, 1 + i) * (1 - alpha))).ToString("X2")));
     }
 
     /// <summary>Luminância relativa, como a WCAG define.</summary>
@@ -185,18 +251,19 @@ public class ThemeServiceTests
     private static Color ColorOf(string key) => ((SolidColorBrush)Resources[key]).Color;
     private static Color Parse(string color) => (Color)ColorConverter.ConvertFromString(color);
 
-    private static void LoadStartupResources()
+    internal static void LoadStartupResources()
     {
         Assert.False(SystemParameters.HighContrast, "O WPF ignora os temas claro e escuro com o alto contraste do Windows ligado.");
-        Application.Current.Resources = new ResourceDictionary
+        Application.Current.Resources = new ResourceDictionary();
+        // Um de cada vez, como o App.xaml faz: os estilos do app procuram os do Fluent ao serem carregados, e
+        // montados antes só os achariam se outro teste já tivesse deixado o tema no lugar.
+        foreach (var address in new[]
         {
-            MergedDictionaries =
-            {
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml") },
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/Madcast;component/Themes/Colors.Dark.xaml") },
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/Madcast;component/Themes/Madcast.xaml") },
-            },
-        };
+            "pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml",
+            "pack://application:,,,/Madcast;component/Themes/Colors.Dark.xaml",
+            "pack://application:,,,/Madcast;component/Themes/Madcast.xaml",
+        })
+            Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(address) });
     }
 
     private static IEnumerable<Color> AllColors(ResourceDictionary dictionary) =>
@@ -223,8 +290,15 @@ public class ThemeServiceTests
         Assert.Equal(4, Resources.MergedDictionaries.Count);
     }
 
-    private static void AssertDark() => AssertTheme("#101218", "#EDB653", "#1A1305", "#6B501E", ["#865800", "#B8860B"]);
-    private static void AssertLight() => AssertTheme("#F2F2F5", "#865800", "#FFFFFF", "#B8860B", ["#EDB653", "#6B501E"]);
+    private static void AssertDark() => AssertTheme("#101218", "#EDB653", "#1A1305", "#B8892F", ["#865800", "#BB861C"]);
+    private static void AssertLight() => AssertTheme("#F2F2F5", "#865800", "#FFFFFF", "#BB861C", ["#EDB653", "#B8892F"]);
+
+    private static void AssertPressed(string background, string text)
+    {
+        Assert.Equal(Parse(background), ColorOf("AccentButtonBackgroundPressed"));
+        Assert.Equal(Parse(text), ColorOf("AccentButtonForegroundPressed"));
+        Assert.Equal(1, ((SolidColorBrush)Resources["AccentButtonBackgroundPressed"]).Opacity);
+    }
 
     [Fact]
     public void Switching_back_and_forth_leaves_nothing_from_the_previous_theme() => WpfHost.Run(() =>
@@ -233,8 +307,10 @@ public class ThemeServiceTests
         using var themes = new ThemeService(Application.Current, () => throw new InvalidOperationException("Should not read Windows."));
         themes.Apply(ThemePreference.Dark);
         AssertDark();
+        AssertPressed("#D19A38", "#1A1305");
         themes.Apply(ThemePreference.Light);
         AssertLight();
+        AssertPressed("#6B4600", "#FFFFFF");
         themes.Apply(ThemePreference.Dark);
         AssertDark();
     });
@@ -268,6 +344,21 @@ public class ThemeServiceTests
     });
 
     [Fact]
+    public void High_contrast_uses_the_colors_chosen_in_windows() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var themes = new ThemeService(Application.Current, isHighContrast: () => true);
+        themes.Apply(ThemePreference.Dark);
+        Assert.Equal(SystemColors.WindowColor, ColorOf("PanelBrush"));
+        Assert.Equal(SystemColors.WindowTextColor, ColorOf("TextBrush"));
+        Assert.Equal(SystemColors.WindowTextColor, ColorOf("OutlineBrush"));
+        Assert.Equal(SystemColors.HighlightColor, ColorOf("SelectionBrush"));
+        Assert.Equal(SystemColors.HighlightTextColor, ColorOf("OnSelectionBrush"));
+        // A barra de vida: destaque sobre o fundo, com contorno, e não sobre a cor do texto.
+        Assert.Equal((SystemColors.HighlightColor, SystemColors.WindowColor), (ColorOf("BarBrush"), ColorOf("TrackBrush")));
+    });
+
+    [Fact]
     public void High_contrast_turned_on_while_open_is_noticed() => WpfHost.Run(() =>
     {
         LoadStartupResources();
@@ -295,7 +386,48 @@ public class ThemeServiceTests
         Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
     }
 
-    private static T? Find<T>(DependencyObject parent, Func<T, bool> matches) where T : DependencyObject
+    private static void AssertGlass(bool isExpected)
+    {
+        Assert.Equal(isExpected, ColorOf("BackdropBrush").A < 255);
+        Assert.Equal(isExpected, ColorOf("ChromeBrush").A < 255);
+        if (!isExpected)
+            Assert.Equal((ColorOf("WindowBrush"), ColorOf("PanelBrush")), (ColorOf("BackdropBrush"), ColorOf("ChromeBrush")));
+    }
+
+    /// <summary>Faz o que o Windows faz quando a pessoa muda uma preferência com o app aberto.</summary>
+    private static void AnnouncePreference(ThemeService themes)
+    {
+        typeof(ThemeService).GetMethod("OnWindowsPreferenceChanged", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(themes, [themes, new UserPreferenceChangedEventArgs(UserPreferenceCategory.General)]);
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+    }
+
+    [Theory]
+    [InlineData(ThemePreference.Dark)]
+    [InlineData(ThemePreference.Light)]
+    public void Glass_gives_way_to_solid_colors(ThemePreference preference) => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        var (isAllowed, isHighContrast) = (true, false);
+        using var themes = new ThemeService(Application.Current, isHighContrast: () => isHighContrast,
+            isTransparencyAllowed: () => isAllowed);
+        themes.Apply(preference);
+        AssertGlass(true);
+
+        // Transparência desligada ou Windows sem Mica.
+        isAllowed = false;
+        AnnouncePreference(themes);
+        AssertGlass(false);
+        isAllowed = true;
+        AnnouncePreference(themes);
+        AssertGlass(true);
+
+        isHighContrast = true;
+        AnnouncePreference(themes);
+        AssertGlass(false);
+    });
+
+    internal static T? Find<T>(DependencyObject parent, Func<T, bool> matches) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
@@ -309,7 +441,7 @@ public class ThemeServiceTests
     }
 
     /// <summary>Monta a tela sem abrir uma janela de verdade, que dependeria da área de trabalho de quem roda.</summary>
-    private static void Lay(FrameworkElement element, double width)
+    internal static void Lay(FrameworkElement element, double width)
     {
         // Alguns bindings só chegam quando a fila da interface anda.
         Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
@@ -340,6 +472,68 @@ public class ThemeServiceTests
         Assert.Same(password, Find<PasswordBox>(home, _ => true));
         Assert.Equal("senha", password.Password);
         window.Close();
+    });
+
+    internal static RoomViewModel OfflineRoom(TemporaryDirectory directory)
+    {
+        var settings = AppSettings.Load(null, directory.Path);
+        var client = new RoomClient(new RoomEndpoint(new Uri("https://127.0.0.1:1"), null),
+            new RoomCredentials("Ana", "", settings.ClientSecret, null), settings.AudioCacheDirectory);
+        return new RoomViewModel(client, settings, new AppFlowTests.FakeDialogs(), null, "127.0.0.1:7777#ABCD-EFGH-JKMN-PQRS");
+    }
+
+    [Fact]
+    public void Switching_keeps_the_table_what_was_typed_and_the_column_widths() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var directory = new TemporaryDirectory();
+        using var themes = new ThemeService(Application.Current);
+        themes.Apply(ThemePreference.Dark);
+        var view = new RoomView { DataContext = OfflineRoom(directory) };
+        Lay(view, 1400);
+        var chat = Find<ChatView>(view, _ => true)!;
+        var input = Find<TextBox>(chat, box => box.Name == "InputBox")!;
+        input.Text = "ainda escrevendo";
+        var columns = Find<Grid>(view, grid => grid.ColumnDefinitions.Count == 5)!;
+        columns.ColumnDefinitions[0].Width = new GridLength(320);
+
+        themes.Apply(ThemePreference.Light);
+        Lay(view, 1400);
+        Assert.Same(chat, Find<ChatView>(view, _ => true));
+        Assert.Same(input, Find<TextBox>(view, box => box.Name == "InputBox"));
+        Assert.Equal("ainda escrevendo", input.Text);
+        Assert.Equal(320, columns.ColumnDefinitions[0].ActualWidth);
+    });
+
+    [Fact]
+    public void Current_turn_and_disposition_are_written_out() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var directory = new TemporaryDirectory();
+        var room = OfflineRoom(directory);
+        room.Combat.Apply(new CombatState
+        {
+            Round = 1,
+            CurrentActorId = "a",
+            Actors =
+            [
+                new CombatActor { Id = "a", Name = "Guardião", Disposition = Disposition.Foe },
+                new CombatActor { Id = "b", Name = "Lia", Disposition = Disposition.Friend },
+            ],
+        });
+        var view = new CombatView { DataContext = room.Combat };
+        Lay(view, 350);
+
+        Assert.NotNull(Find<TextBlock>(view, t => t.Text == "Hostil" && t.IsVisible()));
+        Assert.NotNull(Find<TextBlock>(view, t => t.Text == "Amigável" && t.IsVisible()));
+        var marks = new List<TextBlock>();
+        Find<TextBlock>(view, t =>
+        {
+            if (t.Text == "Turno atual" && t.IsVisible())
+                marks.Add(t);
+            return false;
+        });
+        Assert.Single(marks);
     });
 
     /// <summary>
@@ -465,4 +659,77 @@ public class ThemeServiceTests
         Assert.True(Right(name) <= system.TranslatePoint(new Point(), view).X);
         Assert.True(Right(system) <= address.TranslatePoint(new Point(), view).X);
     });
+}
+
+/// <summary>Sem janela, <c>IsVisible</c> é sempre falso; isto olha a visibilidade declarada até a raiz.</summary>
+internal static class Visible
+{
+    public static bool IsVisible(this DependencyObject element)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is UIElement { Visibility: not Visibility.Visible })
+                return false;
+        }
+        return true;
+    }
+}
+
+/// <summary>Lê o XAML como texto para que um valor fora da escala não entre em nenhuma tela.</summary>
+public class ScaleTests
+{
+    private static IEnumerable<(string File, XAttribute Attribute)> Attributes() =>
+        Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Xaml"), "*.xaml")
+            .SelectMany(file => XDocument.Load(file).Descendants().SelectMany(element => element.Attributes())
+                .Select(attribute => (Path.GetFileName(file), attribute)));
+
+    /// <summary>Um <c>Setter</c> guarda o nome em <c>Property</c> e o valor em <c>Value</c>.</summary>
+    private static IEnumerable<(string File, string Value)> ValuesOf(params string[] properties) =>
+        from item in Attributes()
+        let element = item.Attribute.Parent!
+        where properties.Contains(item.Attribute.Name.LocalName)
+            || (item.Attribute.Name.LocalName == "Value" && properties.Contains((string?)element.Attribute("Property")))
+        select (item.File, item.Attribute.Value);
+
+    [Fact]
+    public void Font_sizes_follow_the_scale()
+    {
+        var sizes = ValuesOf("FontSize").ToList();
+        Assert.NotEmpty(sizes);
+        Assert.DoesNotContain(sizes, s => s.Value is not ("12" or "14" or "15" or "20" or "28"));
+    }
+
+    /// <summary>Um botão só com ícone seria lido pelo Narrador como um caractere sem sentido.</summary>
+    [Fact]
+    public void Icon_buttons_have_a_name()
+    {
+        var buttons = Attributes()
+            .Where(a => a.Attribute.Name.LocalName == "Style" && a.Attribute.Value == "{StaticResource IconButton}")
+            .Select(a => a.Attribute.Parent!)
+            .ToList();
+        Assert.NotEmpty(buttons);
+        Assert.DoesNotContain(buttons, b => b.Attribute("ToolTip") is null && b.Attribute("AutomationProperties.Name") is null);
+    }
+
+    /// <summary>No alto contraste o fundo da faixa é o da janela, e só o contorno a separa do resto.</summary>
+    [Fact]
+    public void Error_banners_have_an_outline()
+    {
+        var banners = Attributes()
+            .Where(a => a.Attribute.Name.LocalName == "Background" && a.Attribute.Value == "{DynamicResource ErrorBrush}")
+            .Select(a => a.Attribute.Parent!)
+            .ToList();
+        Assert.NotEmpty(banners);
+        Assert.DoesNotContain(banners, b => (string?)b.Attribute("BorderBrush") != "{DynamicResource OutlineBrush}");
+    }
+
+    [Fact]
+    public void Spacing_is_a_multiple_of_four()
+    {
+        // A margem de -3 é a folga do retângulo de foco, não um espaço entre elementos.
+        var spacing = ValuesOf("Margin", "Padding").Where(s => s.Value != "-3" && !s.Value.StartsWith('{')).ToList();
+        Assert.NotEmpty(spacing);
+        Assert.DoesNotContain(spacing, s => s.Value.Split(',')
+            .Any(part => double.Parse(part, CultureInfo.InvariantCulture) % 4 != 0));
+    }
 }

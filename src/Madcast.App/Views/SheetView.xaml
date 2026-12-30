@@ -1,44 +1,43 @@
 <UserControl x:Class="Madcast.App.Views.SheetView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Style="{StaticResource Panel}" Margin="0,8,0,0" Padding="20,14">
+    <Border Style="{StaticResource Panel}" Margin="0,8,0,0" Padding="20,16">
         <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <StackPanel Orientation="Horizontal" Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" Margin="0,0,16,0">
-                        <TextBlock Text="Dono" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Dono" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <ComboBox ItemsSource="{Binding Owners, Mode=OneTime}" SelectedValuePath="Id" DisplayMemberPath="Name" SelectedValue="{Binding OwnerId}"
                                   Style="{StaticResource CompactCombo}" Width="160" ToolTip="Dono da ficha" />
                     </StackPanel>
                     <CheckBox Content="Visível para todos" IsChecked="{Binding IsPublic}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
-                    <TextBlock Text="{Binding TemplateName}" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="10,0,0,4" />
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding TemplateName}" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="12,0,0,4" />
                 </StackPanel>
             </DockPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding Sections}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0,0,12,18">
+                            <StackPanel Margin="0,0,12,20">
                                 <TextBlock Text="{Binding Title}" Style="{StaticResource PanelTitle}" />
-                                <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6,0,2" />
                                 <ItemsControl ItemsSource="{Binding Fields}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel x:Name="Field" Width="188" Margin="0,0,14,0">
+                                            <StackPanel x:Name="Field" Width="188" Margin="0,0,16,0">
                                                 <TextBlock Text="{Binding Label}" Style="{StaticResource FieldLabel}" />
-                                                <DockPanel>
-                                                    <Button DockPanel.Dock="Right" Content="Rolar" Padding="8,4" FontSize="12" Margin="6,0,0,0" Command="{Binding RollCommand}"
+                                                <DockPanel KeyboardNavigation.TabNavigation="Local">
+                                                    <Button DockPanel.Dock="Right" Content="Rolar" KeyboardNavigation.TabIndex="1" Padding="8,4" FontSize="12" Margin="8,0,0,0" Command="{Binding RollCommand}"
                                                             AutomationProperties.Name="{Binding Label, StringFormat=Rolar {0}}"
                                                             Visibility="{Binding CanRoll, Converter={StaticResource VisibleWhen}}" />
-                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModifierText}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,2,0"
-                                                               Foreground="{DynamicResource AccentBrush}" Visibility="{Binding ShowsModifier, Converter={StaticResource VisibleWhen}}" />
-                                                    <TextBox x:Name="Box" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModifierText}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,4,0"
+                                                               Visibility="{Binding ShowsModifier, Converter={StaticResource VisibleWhen}}" />
+                                                    <TextBox x:Name="Box" KeyboardNavigation.TabIndex="0" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
                                                              MaxLength="20000" AutomationProperties.Name="{Binding Label}" />
                                                 </DockPanel>
                                             </StackPanel>

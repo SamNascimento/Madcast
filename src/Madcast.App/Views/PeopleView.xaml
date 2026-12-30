@@ -7,7 +7,7 @@
             <ItemsControl ItemsSource="{Binding Participants}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border x:Name="Card" Style="{StaticResource Card}" Margin="0,0,8,8">
                             <Border.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="{Binding VoiceAction}" Command="{Binding ToggleVoiceCommand}" IsEnabled="{Binding CanModerate}" />
@@ -25,7 +25,7 @@
                                             Command="{Binding BeginEditCommand}" Visibility="{Binding CanEdit, Converter={StaticResource VisibleWhen}}" />
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Badges}" Style="{StaticResource Muted}" FontSize="11" />
+                                        <TextBlock Text="{Binding Badges}" Style="{StaticResource Muted}" FontSize="12" />
                                     </StackPanel>
                                 </DockPanel>
                                 <TextBlock Text="{Binding StatusLine}" Style="{StaticResource Muted}" FontStyle="Italic" Margin="0,4,0,0"
@@ -37,20 +37,24 @@
                                             <DockPanel Margin="0,4,0,0">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                                                             Visibility="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleWhen}}">
-                                                    <Button Style="{StaticResource IconButton}" Width="26" Height="26" Content="&#xE738;" ToolTip="Diminuir" CommandParameter="{Binding}"
+                                                    <Button Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xE738;" ToolTip="Diminuir" CommandParameter="{Binding}"
                                                             Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
-                                                    <Button Style="{StaticResource IconButton}" Width="26" Height="26" Content="&#xE710;" ToolTip="Aumentar" CommandParameter="{Binding}"
+                                                    <Button Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xE710;" ToolTip="Aumentar" CommandParameter="{Binding}"
                                                             Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                                 </StackPanel>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <DockPanel>
-                                                        <TextBlock DockPanel.Dock="Right" FontSize="12">
+                                                        <TextBlock DockPanel.Dock="Right" FontSize="14">
                                                             <Run Text="{Binding Current, Mode=OneTime}" FontWeight="SemiBold" /><Run Text="/" /><Run Text="{Binding Max, Mode=OneTime}" />
                                                         </TextBlock>
                                                         <TextBlock Text="{Binding Name}" Style="{StaticResource Muted}" TextWrapping="NoWrap" />
                                                     </DockPanel>
-                                                    <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Margin="0,2,0,0"
-                                                                 AutomationProperties.Name="{Binding Name}" />
+                                                    <!-- O contorno, visível só no alto contraste, fica por fora: uma borda na própria barra afinaria o trilho. -->
+                                                    <Border BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Margin="0,4,0,0">
+                                                        <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Height="8"
+                                                                     Foreground="{DynamicResource BarBrush}" Background="{DynamicResource TrackBrush}" BorderBrush="Transparent"
+                                                                     AutomationProperties.Name="{Binding Name}" />
+                                                    </Border>
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>
@@ -75,18 +79,13 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <WrapPanel Margin="0,4,0,0">
-                                        <Button Content="Salvar" Style="{DynamicResource AccentButtonStyle}" Command="{Binding SaveEditCommand}" Margin="0,0,6,0" />
-                                        <Button Content="+ Barra" Command="{Binding AddBarCommand}" Margin="0,0,6,0" />
+                                        <Button Content="Salvar" Style="{StaticResource PrimaryButton}" Command="{Binding SaveEditCommand}" Margin="0,0,8,0" />
+                                        <Button Content="+ Barra" Command="{Binding AddBarCommand}" Margin="0,0,8,0" />
                                         <Button Content="Cancelar" Command="{Binding CancelEditCommand}" />
                                     </WrapPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
-                        <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding IsOnline}" Value="False">
-                                <Setter TargetName="Card" Property="Opacity" Value="0.6" />
-                            </DataTrigger>
-                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
