@@ -11,7 +11,6 @@ public partial class PromptWindow : Window
     public PromptWindow(PromptRequest request)
     {
         InitializeComponent();
-        DarkTitleBar.Apply(this);
         _request = request;
         Title = request.Title;
 

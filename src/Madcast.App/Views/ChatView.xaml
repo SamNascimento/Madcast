@@ -9,15 +9,15 @@
                 <TextBlock Text="{Binding Time}" Style="{StaticResource Muted}" FontSize="11" Width="38" Margin="0,3,0,0" DockPanel.Dock="Left" />
                 <Grid>
                     <TextBlock x:Name="Line" TextWrapping="Wrap" FontSize="14">
-                        <Run x:Name="Author" Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" /><Run x:Name="Gap" Text="  " /><Run Text="{Binding Text, Mode=OneTime}" />
+                        <Run x:Name="Author" Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" /><Run x:Name="Gap" Text="  " /><Run Text="{Binding Text, Mode=OneTime}" />
                     </TextBlock>
-                    <Border x:Name="Roll" Visibility="Collapsed" Background="{StaticResource RaisedBrush}" CornerRadius="6" Padding="12,8">
+                    <Border x:Name="Roll" Visibility="Collapsed" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="12,8">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding RollTotal}" FontSize="26" FontWeight="Bold"
-                                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
                             <StackPanel>
                                 <TextBlock TextWrapping="Wrap">
-                                    <Run Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rolou " Foreground="{StaticResource MutedBrush}" /><Run Text="{Binding RollLabel, Mode=OneTime}" />
+                                    <Run Text="{Binding Author, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rolou " Foreground="{DynamicResource MutedBrush}" /><Run Text="{Binding RollLabel, Mode=OneTime}" />
                                 </TextBlock>
                                 <TextBlock Text="{Binding RollBreakdown}" Style="{StaticResource Muted}" />
                             </StackPanel>
@@ -42,15 +42,15 @@
                     <Setter TargetName="Line" Property="Margin" Value="0,6" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Npc}">
-                    <Setter TargetName="Author" Property="Foreground" Value="{StaticResource FoeBrush}" />
+                    <Setter TargetName="Author" Property="Foreground" Value="{DynamicResource FoeBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.Whisper}">
-                    <Setter TargetName="Author" Property="Foreground" Value="{StaticResource WhisperBrush}" />
-                    <Setter TargetName="Line" Property="Foreground" Value="{StaticResource WhisperBrush}" />
+                    <Setter TargetName="Author" Property="Foreground" Value="{DynamicResource WhisperBrush}" />
+                    <Setter TargetName="Line" Property="Foreground" Value="{DynamicResource WhisperBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static chat:ChatKind.System}">
                     <Setter TargetName="Gap" Property="Text" Value="" />
-                    <Setter TargetName="Line" Property="Foreground" Value="{StaticResource MutedBrush}" />
+                    <Setter TargetName="Line" Property="Foreground" Value="{DynamicResource MutedBrush}" />
                     <Setter TargetName="Line" Property="FontSize" Value="12.5" />
                 </DataTrigger>
             </DataTemplate.Triggers>

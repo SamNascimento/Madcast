@@ -20,6 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Os testes de contraste leem as cores do arquivo, sem precisar abrir o WPF. -->
+    <None Include="..\..\src\Madcast.App\Themes\Colors.*.xaml" Link="Themes\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Madcast.App\Madcast.App.csproj" />
     <ProjectReference Include="..\..\src\Madcast.Core\Madcast.Core.csproj" />
     <ProjectReference Include="..\..\src\Madcast.Server\Madcast.Server.csproj" />

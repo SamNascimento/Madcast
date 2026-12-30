@@ -10,12 +10,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private object _current = null!;
 
-    public MainViewModel(AppSettings settings, IDialogs dialogs)
+    public MainViewModel(AppSettings settings, IDialogs dialogs, AppearanceViewModel appearance)
     {
         _settings = settings;
         _dialogs = dialogs;
+        Appearance = appearance;
+        appearance.SaveFailed += ShowError;
         ShowHome();
     }
+
+    public AppearanceViewModel Appearance { get; }
 
     /// <summary>Encerra a mesa aberta, se houver. Chamado também ao fechar a janela.</summary>
     public async Task CloseRoomAsync()
@@ -24,6 +28,14 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         ShowHome();
         await room.DisposeAsync();
+    }
+
+    private void ShowError(string message)
+    {
+        if (Current is RoomViewModel room)
+            room.ShowError(message);
+        else if (Current is HomeViewModel home)
+            home.Error = message;
     }
 
     private void ShowHome(string error = "")

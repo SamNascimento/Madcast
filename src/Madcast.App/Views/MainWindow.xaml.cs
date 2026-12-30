@@ -13,7 +13,6 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel model)
     {
         InitializeComponent();
-        DarkTitleBar.Apply(this);
         DataContext = _model = model;
     }
 

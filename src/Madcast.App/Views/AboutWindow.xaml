@@ -2,15 +2,15 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Sobre o Madcast" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}">
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
     <StackPanel Margin="24">
-        <TextBlock Text="Madcast" FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+        <TextBlock Text="Madcast" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
         <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" />
         <TextBlock TextWrapping="Wrap" Margin="0,16,0,0"
                    Text="Projeto de estudo, sem fins comerciais e de código aberto (licença MIT), para jogar RPG de mesa pelo computador." />
         <TextBlock Text="Inspiração" Style="{StaticResource PanelTitle}" Margin="0,18,0,4" />
         <TextBlock TextWrapping="Wrap">
-            <Run Text="O Madcast é inspirado no" /> <Hyperlink NavigateUri="https://firecast.app/pt_br/" RequestNavigate="OnNavigate" Foreground="{StaticResource AccentBrush}">Firecast</Hyperlink><Run Text=", do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você quer uma ferramenta completa, use o original." />
+            <Run Text="O Madcast é inspirado no" /> <Hyperlink NavigateUri="https://firecast.app/pt_br/" RequestNavigate="OnNavigate" Foreground="{DynamicResource AccentBrush}">Firecast</Hyperlink><Run Text=", do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você quer uma ferramenta completa, use o original." />
         </TextBlock>
         <TextBlock TextWrapping="Wrap" Style="{StaticResource Muted}" Margin="0,10,0,0"
                    Text="Este projeto é independente: não tem vínculo com o Grupo RRPG Firecast nem aprovação dele, e não usa código, imagens ou servidores do Firecast. O nome e a marca Firecast pertencem aos seus donos." />

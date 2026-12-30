@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Azul-noite com âmbar. As duas paletas precisam ter as mesmas chaves. -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#101218" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#1A1D27" />
+    <SolidColorBrush x:Key="RaisedBrush" Color="#252936" />
+    <SolidColorBrush x:Key="CurrentBrush" Color="#342F27" />
+    <SolidColorBrush x:Key="LineBrush" Color="#323749" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F1F6" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#AEB3C5" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#EDB653" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#1A1305" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#6B501E" />
+    <SolidColorBrush x:Key="FriendBrush" Color="#6FD39B" />
+    <SolidColorBrush x:Key="FoeBrush" Color="#FF8A8A" />
+    <SolidColorBrush x:Key="WhisperBrush" Color="#C9AEFF" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#4A2028" />
+</ResourceDictionary>

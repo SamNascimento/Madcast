@@ -10,7 +10,6 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        DarkTitleBar.Apply(this);
         var version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>();
         VersionText.Text = $"Versão {version?.InformationalVersion}";
     }
