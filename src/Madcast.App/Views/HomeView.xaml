@@ -10,7 +10,8 @@
                     <views:AppearancePicker VerticalAlignment="Center" Margin="0,0,12,0" />
                     <Button Content="Sobre" Command="{Binding ShowAboutCommand}" />
                 </StackPanel>
-                <StackPanel>
+                <Image Style="{StaticResource Logo}" Margin="0,0,16,0" />
+                <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Madcast" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                     <TextBlock Text="Sua mesa de RPG, direto do computador do mestre." Style="{StaticResource Muted}" FontSize="14" />
                 </StackPanel>

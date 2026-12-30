@@ -4,8 +4,13 @@
         Title="Sobre o Madcast" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
     <StackPanel Margin="24">
-        <TextBlock Text="Madcast" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
-        <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" />
+        <DockPanel>
+            <Image Style="{StaticResource Logo}" Margin="0,0,16,0" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Madcast" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" />
+            </StackPanel>
+        </DockPanel>
         <TextBlock TextWrapping="Wrap" Margin="0,16,0,0"
                    Text="Projeto de estudo, sem fins comerciais e de código aberto (licença MIT), para jogar RPG de mesa pelo computador." />
         <TextBlock Text="Inspiração" Style="{StaticResource PanelTitle}" Margin="0,18,0,4" />
@@ -14,6 +19,8 @@
         </TextBlock>
         <TextBlock TextWrapping="Wrap" Style="{StaticResource Muted}" Margin="0,10,0,0"
                    Text="Este projeto é independente: não tem vínculo com o Grupo RRPG Firecast nem aprovação dele, e não usa código, imagens ou servidores do Firecast. O nome e a marca Firecast pertencem aos seus donos." />
+        <TextBlock TextWrapping="Wrap" Style="{StaticResource Muted}" Margin="0,10,0,0"
+                   Text="O logo foi desenhado para o Madcast, inspirado em uma ilustração de Francis Brunet (francisbrunet.com)." />
         <TextBlock Text="Bibliotecas" Style="{StaticResource PanelTitle}" Margin="0,18,0,4" />
         <TextBlock Style="{StaticResource Muted}" Text=".NET, WPF, ASP.NET Core SignalR, Microsoft.Data.Sqlite, SQLite, CommunityToolkit.Mvvm e NAudio." />
         <Button Content="Fechar" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" Margin="0,20,0,0" />

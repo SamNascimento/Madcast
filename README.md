@@ -1,3 +1,5 @@
+<img src="src/Madcast.App/Assets/madcast.png" width="128" alt="Logo do Madcast: rosto de um homem-hiena em pixel art">
+
 # Madcast
 
 Aplicativo nativo de Windows para jogar RPG de mesa online: chat com dados, fichas, status, turnos e som controlado pelo mestre. Feito em C# com .NET 10 e WPF.
@@ -11,6 +13,8 @@ Aplicativo nativo de Windows para jogar RPG de mesa online: chat com dados, fich
 O Madcast é inspirado no [**Firecast**](https://firecast.app/pt_br/), do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você procura uma ferramenta completa, use o original.
 
 Este projeto é independente: não tem vínculo com o Grupo RRPG Firecast nem aprovação dele. Não usa código, imagens ou servidores do Firecast e não se conecta às mesas dele. O nome e a marca Firecast pertencem aos seus donos. As funções foram estudadas pelo uso do programa e pela [documentação e API públicas de plugins](https://github.com/rrpgfirecast/firecast).
+
+O logo foi desenhado para este projeto, inspirado em uma ilustração de [Francis Brunet](https://francisbrunet.com).
 
 ## O que já funciona
 
