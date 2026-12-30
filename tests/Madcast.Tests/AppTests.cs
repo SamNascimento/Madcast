@@ -107,7 +107,7 @@ public sealed class AppSettingsTests : IDisposable
 [Collection(NetworkCollection.Name)]
 public sealed class AppFlowTests : IAsyncLifetime
 {
-    private sealed class FakeDialogs : IDialogs
+    internal sealed class FakeDialogs : IDialogs
     {
         public PromptResult? Answer { get; set; }
         public PromptResult? Prompt(PromptRequest request) => Answer;

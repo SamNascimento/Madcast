@@ -7,6 +7,8 @@ namespace Madcast.App;
 
 public partial class App : Application
 {
+    private ThemeService? _themes;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -23,11 +25,19 @@ public partial class App : Application
         }
     }
 
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _themes?.Dispose();
+        base.OnExit(e);
+    }
+
     private void Start(string[] arguments)
     {
-        AccentTheme.Apply(this);
         var settings = AppSettings.Load(ReadProfile(arguments));
-        MainWindow = new MainWindow(new MainViewModel(settings, new Dialogs()));
+        // Antes da janela, para ela não aparecer escura e clarear em seguida.
+        _themes = new ThemeService(this);
+        _themes.Apply(settings.Theme);
+        MainWindow = new MainWindow(new MainViewModel(settings, new Dialogs(), new AppearanceViewModel(settings, _themes)));
         MainWindow.Show();
 
         DispatcherUnhandledException += (_, error) =>

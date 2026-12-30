@@ -33,8 +33,8 @@
                 <ItemsControl ItemsSource="{Binding Actors}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border x:Name="Card" Background="{StaticResource RaisedBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,6,6"
-                                    BorderThickness="3,0,0,0" BorderBrush="{StaticResource LineBrush}">
+                            <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,6,6"
+                                    BorderThickness="3,0,0,0" BorderBrush="{DynamicResource LineBrush}">
                                 <StackPanel>
                                     <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}">
                                         <TextBox Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
@@ -68,7 +68,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Background="{StaticResource PanelBrush}" CornerRadius="4" Padding="8,2,4,2" Margin="0,4,4,0">
+                                                <Border Background="{DynamicResource PanelBrush}" CornerRadius="4" Padding="8,2,4,2" Margin="0,4,4,0">
                                                     <StackPanel Orientation="Horizontal">
                                                         <TextBlock FontSize="12" VerticalAlignment="Center" Margin="0,2,4,2">
                                                             <Run Text="{Binding Name, Mode=OneTime}" /><Run Text=" · " /><Run Text="{Binding RoundsLeft, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rod." />
@@ -85,14 +85,14 @@
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="0">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{StaticResource FriendBrush}" />
+                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FriendBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DispositionIndex}" Value="2">
-                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{StaticResource FoeBrush}" />
+                                    <Setter TargetName="PlayerName" Property="Foreground" Value="{DynamicResource FoeBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                    <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                    <Setter TargetName="Card" Property="Background" Value="#33302B" />
+                                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource CurrentBrush}" />
                                     <Setter TargetName="PlayerName" Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>

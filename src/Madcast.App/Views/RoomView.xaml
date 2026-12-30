@@ -56,6 +56,7 @@
     <DockPanel Margin="14,10,14,14">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <Button DockPanel.Dock="Right" Content="Sair da mesa" Command="{Binding LeaveCommand}" />
+            <views:AppearancePicker DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
             <CheckBox DockPanel.Dock="Right" Content="Moderar chat" IsChecked="{Binding IsModerated, Mode=TwoWay}" Margin="0,0,16,0"
                       ToolTip="Só fala quem tem voz" VerticalAlignment="Center"
                       Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" />
@@ -65,18 +66,21 @@
                 <TextBlock Text="{Binding ShareAddress}" VerticalAlignment="Center" FontWeight="SemiBold" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copiar endereço" Click="OnCopyAddress" Margin="4,0,0,0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding Info.Name}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
-                           TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                <TextBlock Text="{Binding Info.System}" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="10,0,0,4" />
-            </StackPanel>
+            <!-- O nome escolhe a largura primeiro e o sistema fica com o resto. A margem do nome guarda um espaço
+                 mínimo para o sistema, que entra nele pela margem negativa. -->
+            <DockPanel HorizontalAlignment="Left" Margin="0,0,16,0">
+                <TextBlock Text="{Binding Info.Name}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                           TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="0,0,50,0" />
+                <TextBlock Text="{Binding Info.System}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Bottom" Margin="-40,0,0,4" />
+            </DockPanel>
         </DockPanel>
 
-        <Border DockPanel.Dock="Top" Background="{StaticResource RaisedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
                 Visibility="{Binding IsReconnecting, Converter={StaticResource VisibleWhen}}">
             <TextBlock Text="A conexão caiu. Tentando voltar para a mesa…" />
         </Border>
-        <Border DockPanel.Dock="Top" Background="{StaticResource ErrorBrush}" CornerRadius="6" Padding="12,4,4,4" Margin="0,0,0,8"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ErrorBrush}" CornerRadius="6" Padding="12,4,4,4" Margin="0,0,0,8"
                 Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Dispensar aviso"

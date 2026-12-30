@@ -18,7 +18,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>Madcast</AssemblyName>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- As janelas também o usam: sem ícone próprio, o WPF pega o do executável. -->
+    <ApplicationIcon>Assets\madcast.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\madcast.png" />
+  </ItemGroup>
 
 </Project>

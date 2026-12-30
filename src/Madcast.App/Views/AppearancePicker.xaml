@@ -1,0 +1,10 @@
+<UserControl x:Class="Madcast.App.Views.AppearancePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <!-- Vem da janela porque a escolha é do app inteiro, não da tela inicial nem da mesa. -->
+    <ComboBox DataContext="{Binding DataContext.Appearance, RelativeSource={RelativeSource AncestorType=Window}}"
+              ItemsSource="{Binding Options}" SelectedIndex="{Binding SelectedIndex}" Style="{StaticResource CompactCombo}"
+              Width="150" ToolTip="Aparência" AutomationProperties.Name="Aparência"
+              PreviewMouseLeftButtonDown="OnMouseDown" DropDownClosed="OnDropDownClosed" PreviewMouseWheel="OnMouseWheel" />
+</UserControl>

@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Threading;
 using Madcast.Core.Dice;
 using Madcast.Server;
 
@@ -13,6 +15,16 @@ namespace Madcast.Tests;
 public sealed class NetworkCollection
 {
     public const string Name = "Network";
+}
+
+/// <summary>
+/// Testes que carregam o tema do WPF. Rodam sozinhos porque isso pesa na CPU, e os testes de rede
+/// têm limite de tempo.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class WpfCollection
+{
+    public const string Name = "Wpf";
 }
 
 /// <summary>Devolve os valores na ordem dada; quando acabam, repete o último.</summary>
@@ -91,5 +103,50 @@ internal sealed class UiThread : SynchronizationContext, IDisposable
         public bool IsCompleted => Current == ui;
         public void OnCompleted(Action continuation) => ui.Post(_ => continuation(), null);
         public void GetResult() { }
+    }
+}
+
+/// <summary>
+/// Dono do único <see cref="Application"/> que o WPF aceita por processo; nenhum teste deve criar
+/// outro. Ele nunca é encerrado, porque depois disso o WPF não deixaria abrir um novo.
+/// </summary>
+internal static class WpfHost
+{
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    private static readonly Lazy<Dispatcher> Ui = new(Start);
+
+    /// <summary>Roda na thread do WPF e devolve ao teste o erro que acontecer lá.</summary>
+    public static void Run(Action action)
+    {
+        var operation = Ui.Value.InvokeAsync(action);
+        if (operation.Wait(Limit) != DispatcherOperationStatus.Completed)
+            throw new TimeoutException($"The WPF thread did not finish in {Limit.TotalSeconds} s.");
+        operation.Task.GetAwaiter().GetResult();
+    }
+
+    private static Dispatcher Start()
+    {
+        var started = new TaskCompletionSource<Dispatcher>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                // O App do Madcast abriria a janela e leria as preferências reais de quem roda o teste.
+                var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                started.SetResult(application.Dispatcher);
+            }
+            catch (Exception error)
+            {
+                started.SetException(error);
+                return;
+            }
+            Dispatcher.Run();
+        })
+        { IsBackground = true, Name = "Test WPF" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        if (!started.Task.Wait(Limit))
+            throw new TimeoutException($"The WPF thread did not start in {Limit.TotalSeconds} s.");
+        return started.Task.Result;
     }
 }
