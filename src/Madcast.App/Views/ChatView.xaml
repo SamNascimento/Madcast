@@ -100,15 +100,14 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4"
-                                Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
+                    <WrapPanel Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
                         <TextBlock Text="Falar como" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <ComboBox ItemsSource="{Binding Personas}" SelectedIndex="{Binding PersonaIndex}" Style="{StaticResource CompactCombo}" Width="112" ToolTip="Falar como" />
-                        <Grid Width="140" Margin="8,0,0,0" Visibility="{Binding IsNpc, Converter={StaticResource VisibleWhen}}">
+                        <ComboBox ItemsSource="{Binding Personas}" SelectedIndex="{Binding PersonaIndex}" Style="{StaticResource CompactCombo}" Width="112" ToolTip="Falar como" Margin="0,0,8,4" />
+                        <Grid Width="140" Margin="0,0,0,4" Visibility="{Binding IsNpc, Converter={StaticResource VisibleWhen}}">
                             <TextBox Text="{Binding NpcName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" ToolTip="Nome do NPC" MaxLength="80" />
                             <TextBlock Text="Nome do NPC" Style="{StaticResource Hint}" Visibility="{Binding NpcName, Converter={StaticResource VisibleWhen}, ConverterParameter=not}" />
                         </Grid>
-                    </StackPanel>
+                    </WrapPanel>
                 </WrapPanel>
                 <DockPanel Margin="0,4,0,0" KeyboardNavigation.TabNavigation="Local">
                     <Button DockPanel.Dock="Right" Content="Enviar" KeyboardNavigation.TabIndex="1" Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Margin="8,0,0,0" />
@@ -126,7 +125,11 @@
             <!-- Com foco, as setas e o Page Up rolam o histórico sem o mouse. -->
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" ScrollChanged="OnScrollChanged" Focusable="True"
                           FocusVisualStyle="{DynamicResource DefaultCollectionFocusVisualStyle}" AutomationProperties.Name="Histórico do chat">
-                <ItemsControl ItemsSource="{Binding Messages}" Focusable="False" AutomationProperties.Name="Histórico do chat" />
+                <!-- O ScrollViewer pega o foco ao ser clicado. Aqui o clique para antes dele, e quem está
+                     escrevendo continua no campo; o Tab ainda chega ao histórico. -->
+                <Grid x:Name="History" Background="Transparent" MouseLeftButtonDown="OnHistoryMouseDown">
+                    <ItemsControl ItemsSource="{Binding Messages}" Focusable="False" />
+                </Grid>
             </ScrollViewer>
         </Border>
     </DockPanel>

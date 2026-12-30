@@ -18,6 +18,7 @@
             </DockPanel>
 
             <Border Background="{DynamicResource ErrorBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,8" Margin="0,16,0,0"
+                    BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
                     Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
                 <TextBlock Text="{Binding Error}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
             </Border>

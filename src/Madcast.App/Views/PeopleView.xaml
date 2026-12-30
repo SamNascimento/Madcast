@@ -49,10 +49,12 @@
                                                         </TextBlock>
                                                         <TextBlock Text="{Binding Name}" Style="{StaticResource Muted}" TextWrapping="NoWrap" />
                                                     </DockPanel>
-                                                    <!-- A borda transparente importa: o modelo do Fluent pinta o preenchimento com ela. -->
-                                                    <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Margin="0,4,0,0" Height="8"
-                                                                 Foreground="{DynamicResource BarBrush}" Background="{DynamicResource LineBrush}" BorderBrush="Transparent"
-                                                                 AutomationProperties.Name="{Binding Name}" />
+                                                    <!-- O contorno, visível só no alto contraste, fica por fora: uma borda na própria barra afinaria o trilho. -->
+                                                    <Border BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Margin="0,4,0,0">
+                                                        <ProgressBar Value="{Binding Current, Mode=OneTime}" Maximum="{Binding Max, Mode=OneTime}" Height="8"
+                                                                     Foreground="{DynamicResource BarBrush}" Background="{DynamicResource TrackBrush}" BorderBrush="Transparent"
+                                                                     AutomationProperties.Name="{Binding Name}" />
+                                                    </Border>
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>

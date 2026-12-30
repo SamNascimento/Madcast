@@ -21,5 +21,7 @@
     <SolidColorBrush x:Key="FoeBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
     <SolidColorBrush x:Key="WhisperBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
     <SolidColorBrush x:Key="BarBrush" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+    <!-- Trilho na cor de fundo, com contorno: o Windows não garante que o destaque contraste com a cor do texto. -->
+    <SolidColorBrush x:Key="TrackBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
     <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
 </ResourceDictionary>

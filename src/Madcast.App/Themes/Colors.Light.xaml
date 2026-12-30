@@ -24,5 +24,6 @@
     <SolidColorBrush x:Key="WhisperBrush" Color="#6A3FBF" />
     <!-- Barras de vida e afins: cor própria, para o âmbar ficar só na ação principal. -->
     <SolidColorBrush x:Key="BarBrush" Color="#4A5FA5" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#DCDDE3" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#FBE3E5" />
 </ResourceDictionary>

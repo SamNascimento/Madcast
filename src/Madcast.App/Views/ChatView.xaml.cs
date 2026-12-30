@@ -30,6 +30,8 @@ public partial class ChatView : UserControl
         _followsNewest = Scroller.VerticalOffset >= Scroller.ScrollableHeight - 8;
     }
 
+    private void OnHistoryMouseDown(object sender, MouseButtonEventArgs e) => e.Handled = true;
+
     private void OnInputKeyDown(object sender, KeyEventArgs e)
     {
         var step = e.Key switch { Key.Up => -1, Key.Down => 1, _ => 0 };

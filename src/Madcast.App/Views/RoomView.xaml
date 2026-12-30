@@ -90,6 +90,7 @@
                     <TextBlock Text="A conexão caiu. Tentando voltar para a mesa…" />
                 </Border>
                 <Border Background="{DynamicResource ErrorBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,4,4,4" Margin="0,8,0,0"
+                        BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
                         Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Dispensar aviso"
@@ -100,7 +101,7 @@
             </StackPanel>
         </Border>
 
-        <TabControl x:Name="RoomTabs" AutomationProperties.Name="Abas da mesa" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
+        <TabControl x:Name="RoomTabs" SelectionChanged="OnTabChanged" AutomationProperties.Name="Abas da mesa" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">
                     <Grid KeyboardNavigation.TabNavigation="Local">
@@ -108,12 +109,31 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Border Background="{DynamicResource ChromeBrush}" CornerRadius="0,0,14,14" Padding="16,8,16,8" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1,0,1,1">
+                        <Border Background="{DynamicResource ChromeBrush}" CornerRadius="0,0,14,14" Padding="12,4,16,4" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1,0,1,1">
                             <DockPanel>
                                 <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"
                                                   Content="{Binding DataContext, RelativeSource={RelativeSource TemplatedParent}}"
                                                   ContentTemplate="{StaticResource AddressGroup}" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local" />
-                                <TabPanel IsItemsHost="True" VerticalAlignment="Bottom" KeyboardNavigation.TabIndex="1" />
+                                <!-- Uma linha só: quebrar roubaria altura da ficha e trocaria as abas de lugar. -->
+                                <views:TabStripScroller x:Name="TabScroller" Style="{DynamicResource {x:Type ScrollViewer}}" Focusable="False" VerticalAlignment="Bottom"
+                                                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <!-- As três propriedades de teclado são as que o TabPanel tinha sozinho: um Tab só para a fileira
+                                         e setas entre as abas. -->
+                                    <StackPanel IsItemsHost="True" Orientation="Horizontal" KeyboardNavigation.TabIndex="1"
+                                                KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Margin" Value="4" />
+                                                <Style.Triggers>
+                                                    <!-- A barra de rolagem fica por cima do conteúdo; a folga a tira de cima das abas. -->
+                                                    <DataTrigger Binding="{Binding ComputedHorizontalScrollBarVisibility, ElementName=TabScroller}" Value="Visible">
+                                                        <Setter Property="Margin" Value="4,4,4,16" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                    </StackPanel>
+                                </views:TabStripScroller>
                             </DockPanel>
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"

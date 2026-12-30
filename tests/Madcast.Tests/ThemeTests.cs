@@ -193,9 +193,9 @@ public class PaletteTests
     public void Bars_stand_out_from_their_track(string theme)
     {
         var palette = Read(theme);
-        var (bar, track) = (Luminance(palette["BarBrush"]), Luminance(palette["LineBrush"]));
+        var (bar, track) = (Luminance(palette["BarBrush"]), Luminance(palette["TrackBrush"]));
         var contrast = (Math.Max(bar, track) + 0.05) / (Math.Min(bar, track) + 0.05);
-        Assert.True(contrast >= 4, $"BarBrush sobre LineBrush ({theme}): {contrast:0.00}:1.");
+        Assert.True(contrast >= 4, $"BarBrush sobre TrackBrush ({theme}): {contrast:0.00}:1.");
     }
 
     /// <summary>
@@ -251,18 +251,19 @@ public class ThemeServiceTests
     private static Color ColorOf(string key) => ((SolidColorBrush)Resources[key]).Color;
     private static Color Parse(string color) => (Color)ColorConverter.ConvertFromString(color);
 
-    private static void LoadStartupResources()
+    internal static void LoadStartupResources()
     {
         Assert.False(SystemParameters.HighContrast, "O WPF ignora os temas claro e escuro com o alto contraste do Windows ligado.");
-        Application.Current.Resources = new ResourceDictionary
+        Application.Current.Resources = new ResourceDictionary();
+        // Um de cada vez, como o App.xaml faz: os estilos do app procuram os do Fluent ao serem carregados, e
+        // montados antes só os achariam se outro teste já tivesse deixado o tema no lugar.
+        foreach (var address in new[]
         {
-            MergedDictionaries =
-            {
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml") },
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/Madcast;component/Themes/Colors.Dark.xaml") },
-                new ResourceDictionary { Source = new Uri("pack://application:,,,/Madcast;component/Themes/Madcast.xaml") },
-            },
-        };
+            "pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml",
+            "pack://application:,,,/Madcast;component/Themes/Colors.Dark.xaml",
+            "pack://application:,,,/Madcast;component/Themes/Madcast.xaml",
+        })
+            Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(address) });
     }
 
     private static IEnumerable<Color> AllColors(ResourceDictionary dictionary) =>
@@ -353,6 +354,8 @@ public class ThemeServiceTests
         Assert.Equal(SystemColors.WindowTextColor, ColorOf("OutlineBrush"));
         Assert.Equal(SystemColors.HighlightColor, ColorOf("SelectionBrush"));
         Assert.Equal(SystemColors.HighlightTextColor, ColorOf("OnSelectionBrush"));
+        // A barra de vida: destaque sobre o fundo, com contorno, e não sobre a cor do texto.
+        Assert.Equal((SystemColors.HighlightColor, SystemColors.WindowColor), (ColorOf("BarBrush"), ColorOf("TrackBrush")));
     });
 
     [Fact]
@@ -424,7 +427,7 @@ public class ThemeServiceTests
         AssertGlass(false);
     });
 
-    private static T? Find<T>(DependencyObject parent, Func<T, bool> matches) where T : DependencyObject
+    internal static T? Find<T>(DependencyObject parent, Func<T, bool> matches) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
@@ -438,7 +441,7 @@ public class ThemeServiceTests
     }
 
     /// <summary>Monta a tela sem abrir uma janela de verdade, que dependeria da área de trabalho de quem roda.</summary>
-    private static void Lay(FrameworkElement element, double width)
+    internal static void Lay(FrameworkElement element, double width)
     {
         // Alguns bindings só chegam quando a fila da interface anda.
         Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
@@ -471,7 +474,7 @@ public class ThemeServiceTests
         window.Close();
     });
 
-    private static RoomViewModel OfflineRoom(TemporaryDirectory directory)
+    internal static RoomViewModel OfflineRoom(TemporaryDirectory directory)
     {
         var settings = AppSettings.Load(null, directory.Path);
         var client = new RoomClient(new RoomEndpoint(new Uri("https://127.0.0.1:1"), null),
@@ -708,11 +711,23 @@ public class ScaleTests
         Assert.DoesNotContain(buttons, b => b.Attribute("ToolTip") is null && b.Attribute("AutomationProperties.Name") is null);
     }
 
+    /// <summary>No alto contraste o fundo da faixa é o da janela, e só o contorno a separa do resto.</summary>
+    [Fact]
+    public void Error_banners_have_an_outline()
+    {
+        var banners = Attributes()
+            .Where(a => a.Attribute.Name.LocalName == "Background" && a.Attribute.Value == "{DynamicResource ErrorBrush}")
+            .Select(a => a.Attribute.Parent!)
+            .ToList();
+        Assert.NotEmpty(banners);
+        Assert.DoesNotContain(banners, b => (string?)b.Attribute("BorderBrush") != "{DynamicResource OutlineBrush}");
+    }
+
     [Fact]
     public void Spacing_is_a_multiple_of_four()
     {
         // A margem de -3 é a folga do retângulo de foco, não um espaço entre elementos.
-        var spacing = ValuesOf("Margin", "Padding").Where(s => s.Value != "-3").ToList();
+        var spacing = ValuesOf("Margin", "Padding").Where(s => s.Value != "-3" && !s.Value.StartsWith('{')).ToList();
         Assert.NotEmpty(spacing);
         Assert.DoesNotContain(spacing, s => s.Value.Split(',')
             .Any(part => double.Parse(part, CultureInfo.InvariantCulture) % 4 != 0));
