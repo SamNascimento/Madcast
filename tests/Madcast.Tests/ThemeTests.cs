@@ -11,6 +11,7 @@ using Madcast.App.Services;
 using Madcast.App.ViewModels;
 using Madcast.App.Views;
 using Madcast.Core.Combat;
+using Microsoft.Win32;
 
 namespace Madcast.Tests;
 
@@ -194,6 +195,37 @@ public class PaletteTests
         Assert.True(contrast >= 4, $"BarBrush sobre LineBrush ({theme}): {contrast:0.00}:1.");
     }
 
+    /// <summary>
+    /// O pior fundo que o Mica costuma dar: a tinta dele, a 80%, sobre um papel de parede branco no tema
+    /// escuro e preto no claro. É uma estimativa, porque o Windows não publica essa composição.
+    /// </summary>
+    [Theory]
+    [InlineData("Dark", "#202020", "#FFFFFF")]
+    [InlineData("Light", "#F3F3F3", "#000000")]
+    public void Text_is_readable_over_the_glass(string theme, string tint, string wallpaper)
+    {
+        var palette = Read(theme);
+        var backdrop = Over(palette["BackdropBrush"], Over("#CC" + tint[1..], wallpaper));
+        foreach (var background in new[] { backdrop, Over(palette["ChromeBrush"], backdrop) })
+        {
+            foreach (var text in new[] { "Text", "Muted" })
+            {
+                var (first, second) = (Luminance(palette[text + "Brush"]), Luminance(background));
+                var contrast = (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
+                Assert.True(contrast >= MinimumContrast, $"{text} sobre {background} ({theme}): {contrast:0.00}:1.");
+            }
+        }
+    }
+
+    /// <summary>A cor que se vê ao pintar <paramref name="top"/> (#AARRGGBB) sobre uma cor opaca.</summary>
+    private static string Over(string top, string bottom)
+    {
+        static int Channel(string color, int start) => int.Parse(color.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var alpha = Channel(top, 1) / 255d;
+        return "#" + string.Concat(new[] { 0, 2, 4 }.Select(i =>
+            ((int)Math.Round(Channel(top, 3 + i) * alpha + Channel(bottom, 1 + i) * (1 - alpha))).ToString("X2")));
+    }
+
     /// <summary>Luminância relativa, como a WCAG define.</summary>
     private static double Luminance(string color)
     {
@@ -334,6 +366,47 @@ public class ThemeServiceTests
             .Invoke(null, [SetHighContrast]);
         Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
     }
+
+    private static void AssertGlass(bool isExpected)
+    {
+        Assert.Equal(isExpected, ColorOf("BackdropBrush").A < 255);
+        Assert.Equal(isExpected, ColorOf("ChromeBrush").A < 255);
+        if (!isExpected)
+            Assert.Equal((ColorOf("WindowBrush"), ColorOf("PanelBrush")), (ColorOf("BackdropBrush"), ColorOf("ChromeBrush")));
+    }
+
+    /// <summary>Faz o que o Windows faz quando a pessoa muda uma preferência com o app aberto.</summary>
+    private static void AnnouncePreference(ThemeService themes)
+    {
+        typeof(ThemeService).GetMethod("OnWindowsPreferenceChanged", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(themes, [themes, new UserPreferenceChangedEventArgs(UserPreferenceCategory.General)]);
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+    }
+
+    [Theory]
+    [InlineData(ThemePreference.Dark)]
+    [InlineData(ThemePreference.Light)]
+    public void Glass_gives_way_to_solid_colors(ThemePreference preference) => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        var (isAllowed, isHighContrast) = (true, false);
+        using var themes = new ThemeService(Application.Current, isHighContrast: () => isHighContrast,
+            isTransparencyAllowed: () => isAllowed);
+        themes.Apply(preference);
+        AssertGlass(true);
+
+        // Transparência desligada ou Windows sem Mica.
+        isAllowed = false;
+        AnnouncePreference(themes);
+        AssertGlass(false);
+        isAllowed = true;
+        AnnouncePreference(themes);
+        AssertGlass(true);
+
+        isHighContrast = true;
+        AnnouncePreference(themes);
+        AssertGlass(false);
+    });
 
     private static T? Find<T>(DependencyObject parent, Func<T, bool> matches) where T : DependencyObject
     {

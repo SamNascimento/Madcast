@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Azul-noite com âmbar. As duas paletas precisam ter as mesmas chaves. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#101218" />
+    <!-- Vidro: deixam o Mica aparecer atrás da janela e das barras. Sem suporte, o ThemeService os troca por cores sólidas. -->
+    <SolidColorBrush x:Key="BackdropBrush" Color="#99101218" />
+    <SolidColorBrush x:Key="ChromeBrush" Color="#B31A1D27" />
     <SolidColorBrush x:Key="PanelBrush" Color="#1A1D27" />
     <SolidColorBrush x:Key="RaisedBrush" Color="#252936" />
     <SolidColorBrush x:Key="CurrentBrush" Color="#342F27" />

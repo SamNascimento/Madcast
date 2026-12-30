@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Cinza-claro com âmbar escurecido, porque o âmbar do tema escuro não tem contraste sobre branco. As duas paletas precisam ter as mesmas chaves. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#F2F2F5" />
+    <!-- Vidro: deixam o Mica aparecer atrás da janela e das barras. Sem suporte, o ThemeService os troca por cores sólidas. -->
+    <SolidColorBrush x:Key="BackdropBrush" Color="#99F2F2F5" />
+    <SolidColorBrush x:Key="ChromeBrush" Color="#B3FFFFFF" />
     <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="RaisedBrush" Color="#F5F5F8" />
     <SolidColorBrush x:Key="CurrentBrush" Color="#FBF1DC" />

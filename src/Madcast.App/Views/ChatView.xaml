@@ -82,7 +82,7 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Padding="12" Margin="0,12,0,0">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Background="{DynamicResource ChromeBrush}" Padding="12" Margin="0,12,0,0">
             <StackPanel>
                 <!-- Quando falta largura, o "Falar como" desce inteiro, em vez de espremer os dados em várias linhas. -->
                 <WrapPanel>
