@@ -15,10 +15,11 @@
             </StackPanel>
         </DockPanel>
 
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
-            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" Margin="8,0,0,0" Padding="12,4" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}"
+                   KeyboardNavigation.TabNavigation="Local">
+            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" KeyboardNavigation.TabIndex="1" Margin="8,0,0,0" Padding="12,4" />
             <Grid>
-                <TextBox Text="{Binding NewActorName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" MaxLength="80" ToolTip="Nome do novo ator">
+                <TextBox Text="{Binding NewActorName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" MaxLength="80" ToolTip="Nome do novo ator" KeyboardNavigation.TabIndex="0">
                     <TextBox.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding AddActorCommand}" />
                     </TextBox.InputBindings>
@@ -42,11 +43,11 @@
                                                    Margin="0,0,4,0" Foreground="{DynamicResource AccentBrush}" />
                                         <TextBlock Text="Turno atual" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                                     </StackPanel>
-                                    <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}">
-                                        <TextBox Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tirar do combate" Command="{Binding RemoveCommand}" />
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE945;" ToolTip="Adicionar efeito" Command="{Binding AddEffectCommand}" />
-                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Margin="4,0" MaxLength="80" ToolTip="Nome do ator" />
+                                    <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" KeyboardNavigation.TabNavigation="Local">
+                                        <TextBox KeyboardNavigation.TabIndex="0" Text="{Binding Initiative, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Iniciativa" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tirar do combate" KeyboardNavigation.TabIndex="3" Command="{Binding RemoveCommand}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE945;" ToolTip="Adicionar efeito" KeyboardNavigation.TabIndex="2" Command="{Binding AddEffectCommand}" />
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Margin="4,0" MaxLength="80" ToolTip="Nome do ator" KeyboardNavigation.TabIndex="1" />
                                     </DockPanel>
                                     <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" Margin="0,4,0,0">
                                         <TextBox Text="{Binding Bonus, UpdateSourceTrigger=LostFocus}" Style="{StaticResource CompactBox}" Width="44" ToolTip="Bônus de iniciativa" />

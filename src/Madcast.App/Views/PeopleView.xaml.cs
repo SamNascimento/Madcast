@@ -8,5 +8,5 @@ public partial class PeopleView : UserControl
     public PeopleView() => InitializeComponent();
 
     private void OnMoreClick(object sender, RoutedEventArgs e) =>
-        ContextMenus.OpenFor((FrameworkElement)((Button)sender).Tag);
+        ContextMenus.OpenFor((FrameworkElement)((Button)sender).Tag, (Button)sender);
 }

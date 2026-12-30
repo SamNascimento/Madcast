@@ -19,7 +19,7 @@
         <Grid>
             <TextBlock Text="Nada por aqui ainda. Crie um personagem nos botões acima." Style="{StaticResource Muted}"
                        Visibility="{Binding Roots.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=not}" />
-            <TreeView ItemsSource="{Binding Roots}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Itens da biblioteca" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView x:Name="Tree" ItemsSource="{Binding Roots}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Itens da biblioteca" GotKeyboardFocus="OnTreeFocus" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <TreeView.ItemContainerStyle>
                     <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />

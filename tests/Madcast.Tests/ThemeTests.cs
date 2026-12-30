@@ -141,6 +141,9 @@ public class PaletteTests
     [Fact]
     public void Both_have_the_same_keys() => Assert.Equal(Read("Dark").Keys.Order(), Read("Light").Keys.Order());
 
+    [Fact]
+    public void High_contrast_has_the_same_keys() => Assert.Equal(Read("Dark").Keys.Order(), Read("HighContrast").Keys.Order());
+
     public static TheoryData<string, string, string> TextPairs()
     {
         var pairs = new TheoryData<string, string, string>();
@@ -337,6 +340,19 @@ public class ThemeServiceTests
         isHighContrast = false;
         themes.Apply(ThemePreference.Dark);
         AssertDark();
+    });
+
+    [Fact]
+    public void High_contrast_uses_the_colors_chosen_in_windows() => WpfHost.Run(() =>
+    {
+        LoadStartupResources();
+        using var themes = new ThemeService(Application.Current, isHighContrast: () => true);
+        themes.Apply(ThemePreference.Dark);
+        Assert.Equal(SystemColors.WindowColor, ColorOf("PanelBrush"));
+        Assert.Equal(SystemColors.WindowTextColor, ColorOf("TextBrush"));
+        Assert.Equal(SystemColors.WindowTextColor, ColorOf("OutlineBrush"));
+        Assert.Equal(SystemColors.HighlightColor, ColorOf("SelectionBrush"));
+        Assert.Equal(SystemColors.HighlightTextColor, ColorOf("OnSelectionBrush"));
     });
 
     [Fact]
@@ -678,6 +694,18 @@ public class ScaleTests
         var sizes = ValuesOf("FontSize").ToList();
         Assert.NotEmpty(sizes);
         Assert.DoesNotContain(sizes, s => s.Value is not ("12" or "14" or "15" or "20" or "28"));
+    }
+
+    /// <summary>Um botão só com ícone seria lido pelo Narrador como um caractere sem sentido.</summary>
+    [Fact]
+    public void Icon_buttons_have_a_name()
+    {
+        var buttons = Attributes()
+            .Where(a => a.Attribute.Name.LocalName == "Style" && a.Attribute.Value == "{StaticResource IconButton}")
+            .Select(a => a.Attribute.Parent!)
+            .ToList();
+        Assert.NotEmpty(buttons);
+        Assert.DoesNotContain(buttons, b => b.Attribute("ToolTip") is null && b.Attribute("AutomationProperties.Name") is null);
     }
 
     [Fact]

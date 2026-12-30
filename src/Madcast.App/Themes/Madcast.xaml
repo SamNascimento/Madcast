@@ -35,12 +35,16 @@
         <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
         <Setter Property="Padding" Value="16" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="12,8" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <!-- A arte tem 64 pixels e o arquivo, 256: reduzir a partir dele mantém os quadrados iguais com a tela em 125% ou 150%. -->
@@ -214,6 +218,8 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
-        <Setter Property="Focusable" Value="False" />
+        <!-- Alcançável por Tab, para as setas redimensionarem os painéis. -->
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultCollectionFocusVisualStyle}" />
     </Style>
 </ResourceDictionary>

@@ -8,6 +8,8 @@
     <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="RaisedBrush" Color="#F5F5F8" />
     <SolidColorBrush x:Key="CurrentBrush" Color="#FBF1DC" />
+    <!-- Contorno de painéis e cartões, visível só no alto contraste. -->
+    <SolidColorBrush x:Key="OutlineBrush" Color="#00000000" />
     <SolidColorBrush x:Key="LineBrush" Color="#DCDDE3" />
     <SolidColorBrush x:Key="TextBrush" Color="#1C1D24" />
     <SolidColorBrush x:Key="MutedBrush" Color="#5A5E6E" />

@@ -79,7 +79,8 @@ public sealed class ThemeService : IThemeService, IDisposable
             KeepStyles();
 
         var name = isLight ? "Light" : "Dark";
-        var palette = Load($"pack://application:,,,/Madcast;component/{PalettePath}{name}.xaml");
+        var colors = isHighContrast ? "HighContrast" : name;
+        var palette = Load($"pack://application:,,,/Madcast;component/{PalettePath}{colors}.xaml");
         // No alto contraste valem as cores que a pessoa escolheu no Windows, em pares de fundo e texto.
         if (!isHighContrast)
             AccentTheme.AddTo(palette);

@@ -10,9 +10,9 @@
                     <!-- As larguras iniciais somam menos que a janela mínima, para nada nascer cortado. -->
                     <ColumnDefinition Width="264" MinWidth="220" />
                     <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" MinWidth="320" />
+                    <ColumnDefinition Width="*" MinWidth="312" />
                     <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="320" MinWidth="280" />
+                    <ColumnDefinition Width="328" MinWidth="280" />
                 </Grid.ColumnDefinitions>
                 <Grid>
                     <Grid.RowDefinitions>
@@ -23,15 +23,15 @@
                     <Border Style="{StaticResource Panel}">
                         <views:LibraryView DataContext="{Binding Room.Library}" />
                     </Border>
-                    <GridSplitter Grid.Row="1" Style="{StaticResource Splitter}" />
+                    <GridSplitter Grid.Row="1" Style="{StaticResource Splitter}" AutomationProperties.Name="Altura da biblioteca e do som" />
                     <Border Grid.Row="2" Style="{StaticResource Panel}">
                         <views:SoundView DataContext="{Binding Room.Sound}" />
                     </Border>
                 </Grid>
-                <GridSplitter Grid.Column="1" Style="{StaticResource Splitter}" />
+                <GridSplitter Grid.Column="1" Style="{StaticResource Splitter}" AutomationProperties.Name="Largura da biblioteca e do som" />
                 <!-- O chat tem duas superfícies próprias: o histórico e a barra de envio. -->
                 <views:ChatView Grid.Column="2" DataContext="{Binding Room.Chat}" />
-                <GridSplitter Grid.Column="3" Style="{StaticResource Splitter}" />
+                <GridSplitter Grid.Column="3" Style="{StaticResource Splitter}" AutomationProperties.Name="Largura dos participantes e dos turnos" />
                 <Grid Grid.Column="4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" MinHeight="150" />
@@ -41,7 +41,7 @@
                     <Border Style="{StaticResource Panel}">
                         <views:PeopleView DataContext="{Binding Room}" />
                     </Border>
-                    <GridSplitter Grid.Row="1" Style="{StaticResource Splitter}" />
+                    <GridSplitter Grid.Row="1" Style="{StaticResource Splitter}" AutomationProperties.Name="Altura dos participantes e dos turnos" />
                     <Border Grid.Row="2" Style="{StaticResource Panel}">
                         <views:CombatView DataContext="{Binding Room.Combat}" />
                     </Border>
@@ -66,7 +66,7 @@
 
     <DockPanel Margin="16,12,16,16">
         <!-- Nome e ações em cima, abas embaixo: as duas faixas formam uma barra só. -->
-        <Border DockPanel.Dock="Top" Background="{DynamicResource ChromeBrush}" CornerRadius="14,14,0,0" Padding="16,12,16,0">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ChromeBrush}" CornerRadius="14,14,0,0" Padding="16,12,16,0" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1,1,1,0">
             <StackPanel>
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -100,7 +100,7 @@
             </StackPanel>
         </Border>
 
-        <TabControl x:Name="RoomTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
+        <TabControl x:Name="RoomTabs" AutomationProperties.Name="Abas da mesa" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" BorderThickness="0" Background="Transparent">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">
                     <Grid KeyboardNavigation.TabNavigation="Local">
@@ -108,16 +108,16 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Border Background="{DynamicResource ChromeBrush}" CornerRadius="0,0,14,14" Padding="16,8,16,8">
+                        <Border Background="{DynamicResource ChromeBrush}" CornerRadius="0,0,14,14" Padding="16,8,16,8" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1,0,1,1">
                             <DockPanel>
                                 <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"
                                                   Content="{Binding DataContext, RelativeSource={RelativeSource TemplatedParent}}"
-                                                  ContentTemplate="{StaticResource AddressGroup}" />
+                                                  ContentTemplate="{StaticResource AddressGroup}" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local" />
                                 <TabPanel IsItemsHost="True" VerticalAlignment="Bottom" KeyboardNavigation.TabIndex="1" />
                             </DockPanel>
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"
-                                          KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local"
+                                          KeyboardNavigation.TabIndex="3" KeyboardNavigation.TabNavigation="Local"
                                           KeyboardNavigation.DirectionalNavigation="Contained" />
                     </Grid>
                 </ControlTemplate>

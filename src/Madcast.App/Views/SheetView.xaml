@@ -31,13 +31,13 @@
                                         <DataTemplate>
                                             <StackPanel x:Name="Field" Width="188" Margin="0,0,16,0">
                                                 <TextBlock Text="{Binding Label}" Style="{StaticResource FieldLabel}" />
-                                                <DockPanel>
-                                                    <Button DockPanel.Dock="Right" Content="Rolar" Padding="8,4" FontSize="12" Margin="8,0,0,0" Command="{Binding RollCommand}"
+                                                <DockPanel KeyboardNavigation.TabNavigation="Local">
+                                                    <Button DockPanel.Dock="Right" Content="Rolar" KeyboardNavigation.TabIndex="1" Padding="8,4" FontSize="12" Margin="8,0,0,0" Command="{Binding RollCommand}"
                                                             AutomationProperties.Name="{Binding Label, StringFormat=Rolar {0}}"
                                                             Visibility="{Binding CanRoll, Converter={StaticResource VisibleWhen}}" />
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding ModifierText}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,4,0"
                                                                Visibility="{Binding ShowsModifier, Converter={StaticResource VisibleWhen}}" />
-                                                    <TextBox x:Name="Box" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
+                                                    <TextBox x:Name="Box" KeyboardNavigation.TabIndex="0" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}"
                                                              MaxLength="20000" AutomationProperties.Name="{Binding Label}" />
                                                 </DockPanel>
                                             </StackPanel>
