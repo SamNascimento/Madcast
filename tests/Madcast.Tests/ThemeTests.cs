@@ -148,7 +148,8 @@ public class PaletteTests
                 foreach (var background in new[] { "Window", "Panel", "Raised", "Current" })
                     pairs.Add(theme, text, background);
             pairs.Add(theme, "OnAccent", "Accent");
-            pairs.Add(theme, "Text", "Selection");
+            pairs.Add(theme, "OnSelection", "Selection");
+            pairs.Add(theme, "OnAccent", "AccentPressed");
         }
         return pairs;
     }
@@ -161,6 +162,22 @@ public class PaletteTests
         var (first, second) = (Luminance(palette[text + "Brush"]), Luminance(palette[background + "Brush"]));
         var contrast = (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
         Assert.True(contrast >= MinimumContrast, $"{text} sobre {background} ({theme}): {contrast:0.00}:1.");
+    }
+
+    /// <summary>O realce precisa aparecer contra o fundo, não só deixar o texto legível.</summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void Selection_stands_out_from_the_surfaces(string theme)
+    {
+        var palette = Read(theme);
+        var selection = Luminance(palette["SelectionBrush"]);
+        foreach (var name in new[] { "Panel", "Raised" })
+        {
+            var background = Luminance(palette[name + "Brush"]);
+            var contrast = (Math.Max(selection, background) + 0.05) / (Math.Min(selection, background) + 0.05);
+            Assert.True(contrast >= 2.8, $"Selection sobre {name} ({theme}): {contrast:0.00}:1.");
+        }
     }
 
     /// <summary>Luminância relativa, como a WCAG define.</summary>
@@ -223,8 +240,15 @@ public class ThemeServiceTests
         Assert.Equal(4, Resources.MergedDictionaries.Count);
     }
 
-    private static void AssertDark() => AssertTheme("#101218", "#EDB653", "#1A1305", "#6B501E", ["#865800", "#B8860B"]);
-    private static void AssertLight() => AssertTheme("#F2F2F5", "#865800", "#FFFFFF", "#B8860B", ["#EDB653", "#6B501E"]);
+    private static void AssertDark() => AssertTheme("#101218", "#EDB653", "#1A1305", "#B8892F", ["#865800", "#BB861C"]);
+    private static void AssertLight() => AssertTheme("#F2F2F5", "#865800", "#FFFFFF", "#BB861C", ["#EDB653", "#B8892F"]);
+
+    private static void AssertPressed(string background, string text)
+    {
+        Assert.Equal(Parse(background), ColorOf("AccentButtonBackgroundPressed"));
+        Assert.Equal(Parse(text), ColorOf("AccentButtonForegroundPressed"));
+        Assert.Equal(1, ((SolidColorBrush)Resources["AccentButtonBackgroundPressed"]).Opacity);
+    }
 
     [Fact]
     public void Switching_back_and_forth_leaves_nothing_from_the_previous_theme() => WpfHost.Run(() =>
@@ -233,8 +257,10 @@ public class ThemeServiceTests
         using var themes = new ThemeService(Application.Current, () => throw new InvalidOperationException("Should not read Windows."));
         themes.Apply(ThemePreference.Dark);
         AssertDark();
+        AssertPressed("#D19A38", "#1A1305");
         themes.Apply(ThemePreference.Light);
         AssertLight();
+        AssertPressed("#6B4600", "#FFFFFF");
         themes.Apply(ThemePreference.Dark);
         AssertDark();
     });
@@ -465,4 +491,39 @@ public class ThemeServiceTests
         Assert.True(Right(name) <= system.TranslatePoint(new Point(), view).X);
         Assert.True(Right(system) <= address.TranslatePoint(new Point(), view).X);
     });
+}
+
+/// <summary>Lê o XAML como texto para que um valor fora da escala não entre em nenhuma tela.</summary>
+public class ScaleTests
+{
+    private static IEnumerable<(string File, XAttribute Attribute)> Attributes() =>
+        Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Xaml"), "*.xaml")
+            .SelectMany(file => XDocument.Load(file).Descendants().SelectMany(element => element.Attributes())
+                .Select(attribute => (Path.GetFileName(file), attribute)));
+
+    /// <summary>Um <c>Setter</c> guarda o nome em <c>Property</c> e o valor em <c>Value</c>.</summary>
+    private static IEnumerable<(string File, string Value)> ValuesOf(params string[] properties) =>
+        from item in Attributes()
+        let element = item.Attribute.Parent!
+        where properties.Contains(item.Attribute.Name.LocalName)
+            || (item.Attribute.Name.LocalName == "Value" && properties.Contains((string?)element.Attribute("Property")))
+        select (item.File, item.Attribute.Value);
+
+    [Fact]
+    public void Font_sizes_follow_the_scale()
+    {
+        var sizes = ValuesOf("FontSize").ToList();
+        Assert.NotEmpty(sizes);
+        Assert.DoesNotContain(sizes, s => s.Value is not ("12" or "14" or "15" or "20" or "28"));
+    }
+
+    [Fact]
+    public void Spacing_is_a_multiple_of_four()
+    {
+        // A margem de -3 é a folga do retângulo de foco, não um espaço entre elementos.
+        var spacing = ValuesOf("Margin", "Padding").Where(s => s.Value != "-3").ToList();
+        Assert.NotEmpty(spacing);
+        Assert.DoesNotContain(spacing, s => s.Value.Split(',')
+            .Any(part => double.Parse(part, CultureInfo.InvariantCulture) % 4 != 0));
+    }
 }

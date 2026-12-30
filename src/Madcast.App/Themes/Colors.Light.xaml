@@ -10,7 +10,10 @@
     <SolidColorBrush x:Key="MutedBrush" Color="#5A5E6E" />
     <SolidColorBrush x:Key="AccentBrush" Color="#865800" />
     <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="SelectionBrush" Color="#B8860B" />
+    <!-- Fundo do botão principal pressionado: o do Fluent fica abaixo de 4,5:1. -->
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#6B4600" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#BB861C" />
+    <SolidColorBrush x:Key="OnSelectionBrush" Color="#1C1D24" />
     <SolidColorBrush x:Key="FriendBrush" Color="#1B6B41" />
     <SolidColorBrush x:Key="FoeBrush" Color="#AE2430" />
     <SolidColorBrush x:Key="WhisperBrush" Color="#6A3FBF" />

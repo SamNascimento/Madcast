@@ -42,11 +42,11 @@
                                     <MenuItem Header="Excluir" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanEdit}" />
                                 </ContextMenu>
                             </DockPanel.ContextMenu>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="24" Height="24" Content="&#xE712;" ToolTip="Mais opções" Margin="4,0,0,0"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xE712;" ToolTip="Mais opções" Margin="4,0,0,0"
                                     AutomationProperties.Name="{Binding Name, StringFormat=Opções de {0}}" Click="OnMoreClick" />
                             <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0"
                                        Foreground="{DynamicResource AccentBrush}" />
-                            <TextBlock Text="&#xED1A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                            <TextBlock Text="&#xED1A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                        DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="Só o dono e o mestre veem"
                                        Visibility="{Binding IsHiddenFromPlayers, Converter={StaticResource VisibleWhen}}" />
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />

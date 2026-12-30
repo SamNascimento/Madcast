@@ -13,6 +13,7 @@ public sealed class ThemeService : IThemeService, IDisposable
 {
     private const string FluentPath = "/PresentationFramework.Fluent;component/Themes/";
     private const string PalettePath = "Themes/Colors.";
+    private const string StylesPath = "Themes/Madcast.xaml";
 
     private readonly Application _application;
     private readonly Func<bool> _isWindowsLight;
@@ -97,7 +98,9 @@ public sealed class ThemeService : IThemeService, IDisposable
             if (fluent[key] is Style style)
                 styles.Add(key, style);
         }
-        _application.Resources.MergedDictionaries.Add(styles);
+        // Antes dos estilos do app, que ampliam os do Fluent e precisam prevalecer.
+        var merged = _application.Resources.MergedDictionaries;
+        merged.Insert(merged.IndexOf(Find(StylesPath)), styles);
     }
 
     private static ResourceDictionary Load(string address) => new() { Source = new Uri(address) };

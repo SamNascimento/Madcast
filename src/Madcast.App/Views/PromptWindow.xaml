@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="400" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
-    <StackPanel Margin="20,10,20,20">
+    <StackPanel Margin="20,12,20,20">
         <StackPanel x:Name="TextPanel">
             <TextBlock x:Name="TextLabel" Style="{StaticResource FieldLabel}" />
             <TextBox x:Name="AnswerInput" MaxLength="80" />
@@ -17,9 +17,9 @@
             <ComboBox x:Name="OptionsInput" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
         </StackPanel>
         <TextBlock x:Name="ErrorText" Foreground="{DynamicResource FoeBrush}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
             <Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0" />
-            <Button Content="OK" IsDefault="True" Style="{DynamicResource AccentButtonStyle}" MinWidth="80" Click="OnConfirm" />
+            <Button Content="OK" IsDefault="True" Style="{StaticResource PrimaryButton}" MinWidth="80" Click="OnConfirm" />
         </StackPanel>
     </StackPanel>
 </Window>

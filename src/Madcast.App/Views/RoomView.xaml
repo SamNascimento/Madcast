@@ -8,15 +8,15 @@
             <Grid Margin="0,8,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="290" MinWidth="220" />
-                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" MinWidth="320" />
-                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="350" MinWidth="280" />
                 </Grid.ColumnDefinitions>
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" MinHeight="150" />
-                        <RowDefinition Height="10" />
+                        <RowDefinition Height="12" />
                         <RowDefinition Height="*" MinHeight="150" />
                     </Grid.RowDefinitions>
                     <Border Style="{StaticResource Panel}">
@@ -35,7 +35,7 @@
                 <Grid Grid.Column="4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" MinHeight="150" />
-                        <RowDefinition Height="10" />
+                        <RowDefinition Height="12" />
                         <RowDefinition Height="*" MinHeight="150" />
                     </Grid.RowDefinitions>
                     <Border Style="{StaticResource Panel}">
@@ -53,7 +53,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <DockPanel Margin="14,10,14,14">
+    <DockPanel Margin="16,12,16,16">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <Button DockPanel.Dock="Right" Content="Sair da mesa" Command="{Binding LeaveCommand}" />
             <views:AppearancePicker DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
@@ -62,7 +62,7 @@
                       Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,16,0"
                         Visibility="{Binding ShareAddress, Converter={StaticResource VisibleWhen}}">
-                <TextBlock Text="Endereço:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="Endereço:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <TextBlock Text="{Binding ShareAddress}" VerticalAlignment="Center" FontWeight="SemiBold" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copiar endereço" Click="OnCopyAddress" Margin="4,0,0,0" />
             </StackPanel>
@@ -70,17 +70,17 @@
                  mínimo para o sistema, que entra nele pela margem negativa. -->
             <DockPanel HorizontalAlignment="Left" Margin="0,0,16,0">
                 <TextBlock Text="{Binding Info.Name}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
-                           TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="0,0,50,0" />
+                           TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="0,0,52,0" />
                 <TextBlock Text="{Binding Info.System}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Bottom" Margin="-40,0,0,4" />
             </DockPanel>
         </DockPanel>
 
-        <Border DockPanel.Dock="Top" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,8" Margin="0,0,0,8"
                 Visibility="{Binding IsReconnecting, Converter={StaticResource VisibleWhen}}">
             <TextBlock Text="A conexão caiu. Tentando voltar para a mesa…" />
         </Border>
-        <Border DockPanel.Dock="Top" Background="{DynamicResource ErrorBrush}" CornerRadius="6" Padding="12,4,4,4" Margin="0,0,0,8"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource ErrorBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,4,4,4" Margin="0,0,0,8"
                 Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Dispensar aviso"
@@ -99,7 +99,7 @@
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis" />
-                        <Button Style="{StaticResource IconButton}" Width="22" Height="22" FontSize="9" Margin="6,0,0,0" Content="&#xE711;"
+                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="12" Margin="8,0,0,0" Content="&#xE711;"
                                 ToolTip="Fechar aba" Command="{Binding CloseCommand, FallbackValue={x:Null}}"
                                 Visibility="{Binding CloseCommand, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}" />
                     </StackPanel>

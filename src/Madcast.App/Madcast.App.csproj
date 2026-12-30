@@ -23,6 +23,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Pinta a seleção atrás do texto. Por cima, como no padrão do WPF, ela precisa ser tão clara que mal se vê. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\madcast.png" />
   </ItemGroup>
 

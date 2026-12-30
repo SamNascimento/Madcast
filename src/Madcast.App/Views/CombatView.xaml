@@ -7,7 +7,7 @@
                 <Button Style="{StaticResource IconButton}" Content="&#xE716;" ToolTip="Adicionar todos os jogadores" Command="{Binding AddAllPlayersCommand}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE8B1;" ToolTip="Rolar todas as iniciativas" Command="{Binding RollInitiativesCommand}" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Encerrar combate" Command="{Binding ClearCommand}" />
-                <Button Content="Próximo turno" Padding="10,4" FontSize="12" Margin="4,0,0,0" Style="{DynamicResource AccentButtonStyle}" Command="{Binding NextTurnCommand}" />
+                <Button Content="Próximo turno" Padding="12,4" FontSize="12" Margin="4,0,0,0" Style="{StaticResource PrimaryButton}" Command="{Binding NextTurnCommand}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="Turnos" Style="{StaticResource PanelTitle}" VerticalAlignment="Top" />
@@ -16,7 +16,7 @@
         </DockPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
-            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" Margin="6,0,0,0" Padding="10,4" />
+            <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddActorCommand}" Margin="8,0,0,0" Padding="12,4" />
             <Grid>
                 <TextBox Text="{Binding NewActorName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CompactBox}" MaxLength="80" ToolTip="Nome do novo ator">
                     <TextBox.InputBindings>
@@ -33,7 +33,7 @@
                 <ItemsControl ItemsSource="{Binding Actors}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,6,6"
+                            <Border x:Name="Card" Background="{DynamicResource RaisedBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,8" Margin="0,0,8,8"
                                     BorderThickness="3,0,0,0" BorderBrush="{DynamicResource LineBrush}">
                                 <StackPanel>
                                     <DockPanel Visibility="{Binding IsMaster, Converter={StaticResource VisibleWhen}}">
@@ -68,12 +68,12 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Background="{DynamicResource PanelBrush}" CornerRadius="4" Padding="8,2,4,2" Margin="0,4,4,0">
+                                                <Border Background="{DynamicResource PanelBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,4,4,4" Margin="0,4,4,0">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock FontSize="12" VerticalAlignment="Center" Margin="0,2,4,2">
+                                                        <TextBlock FontSize="12" VerticalAlignment="Center" Margin="0,4,4,4">
                                                             <Run Text="{Binding Name, Mode=OneTime}" /><Run Text=" · " /><Run Text="{Binding RoundsLeft, Mode=OneTime}" FontWeight="SemiBold" /><Run Text=" rod." />
                                                         </TextBlock>
-                                                        <Button Style="{StaticResource IconButton}" Width="20" Height="20" FontSize="9" Content="&#xE711;" ToolTip="Remover efeito" CommandParameter="{Binding}"
+                                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="12" Content="&#xE711;" ToolTip="Remover efeito" CommandParameter="{Binding}"
                                                                 Command="{Binding DataContext.RemoveEffectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 Visibility="{Binding DataContext.IsMaster, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleWhen}}" />
                                                     </StackPanel>

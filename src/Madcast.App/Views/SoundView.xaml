@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <DataTemplate x:Key="TrackTemplate">
-            <DockPanel Margin="0,0,6,0">
+            <DockPanel Margin="0,0,8,0">
                 <Button Style="{StaticResource IconButton}" Content="&#xE768;" ToolTip="Tocar para todos" CommandParameter="{Binding}"
                         AutomationProperties.Name="{Binding Name, StringFormat=Tocar {0}}"
                         Command="{Binding DataContext.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
@@ -46,7 +46,7 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Visibility="{Binding Room.IsMaster, Converter={StaticResource VisibleWhen}}">
             <StackPanel>
-                <DockPanel Margin="0,0,6,0">
+                <DockPanel Margin="0,0,8,0">
                     <CheckBox Content="Repetir" IsChecked="{Binding Loop}" ToolTip="Repetir a música" />
                     <Slider Maximum="1" Value="{Binding RoomVolume, Delay=200}" VerticalAlignment="Center" Margin="8,0,0,0"
                             ToolTip="Volume da música para todos" AutomationProperties.Name="Volume da música para todos" />
@@ -56,7 +56,7 @@
                     <TextBlock Text="Músicas" Style="{StaticResource Muted}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Music}" ItemTemplate="{StaticResource TrackTemplate}" Focusable="False" />
-                <DockPanel Margin="0,6,0,0">
+                <DockPanel Margin="0,8,0,0">
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="Adicionar efeitos" Command="{Binding AddEffectCommand}" />
                     <TextBlock Text="Efeitos" Style="{StaticResource Muted}" VerticalAlignment="Center" />
                 </DockPanel>
