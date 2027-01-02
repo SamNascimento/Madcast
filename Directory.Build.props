@@ -2,7 +2,7 @@
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Authors>Madcast contributors</Authors>
+    <Authors>Madfire contributors</Authors>
     <Version>0.1.0</Version>
     <!-- Mantém a versão exibida em "Sobre" sem o hash do commit. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

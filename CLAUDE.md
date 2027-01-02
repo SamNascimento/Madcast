@@ -1,4 +1,4 @@
-# Madcast
+# Madfire
 
 Aplicativo Windows para RPG de mesa online, em C# com .NET 10 e WPF. Projeto de estudo, sem fins comerciais, inspirado no Firecast.
 
@@ -7,18 +7,18 @@ Aplicativo Windows para RPG de mesa online, em C# com .NET 10 e WPF. Projeto de 
 ```powershell
 dotnet build
 dotnet test
-dotnet run --project src/Madcast.App
-dotnet run --project src/Madcast.App --no-build -- --profile jogador
+dotnet run --project src/Madfire.App
+dotnet run --project src/Madfire.App --no-build -- --profile jogador
 ```
 
 `--profile` separa os dados, para abrir mestre e jogador no mesmo computador.
 
 ## Arquitetura
 
-- `src/Madcast.Core`: regras e contratos, sem tela nem rede.
-- `src/Madcast.Server`: mesa com SignalR, áudio por HTTPS e SQLite. Roda dentro do app do mestre.
-- `src/Madcast.App`: WPF com MVVM, som e cliente de rede.
-- `tests/Madcast.Tests`: xUnit.
+- `src/Madfire.Core`: regras e contratos, sem tela nem rede.
+- `src/Madfire.Server`: mesa com SignalR, áudio por HTTPS e SQLite. Roda dentro do app do mestre.
+- `src/Madfire.App`: WPF com MVVM, som e cliente de rede.
+- `tests/Madfire.Tests`: xUnit.
 
 ## Regras do projeto
 
