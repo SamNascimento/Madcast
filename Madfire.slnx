@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Madfire.App/Madfire.App.csproj" />
+    <Project Path="src/Madfire.Core/Madfire.Core.csproj" />
+    <Project Path="src/Madfire.Server/Madfire.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Madfire.Tests/Madfire.Tests.csproj" />
+  </Folder>
+</Solution>

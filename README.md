@@ -1,6 +1,6 @@
-<img src="src/Madcast.App/Assets/madcast.png" width="128" alt="Logo do Madcast: rosto de um homem-hiena em pixel art">
+<img src="src/Madfire.App/Assets/madfire.png" width="128" alt="Logo do Madfire: rosto de um homem-hiena em pixel art">
 
-# Madcast
+# Madfire
 
 Aplicativo nativo de Windows para jogar RPG de mesa online: chat com dados, fichas, status, turnos e som controlado pelo mestre. Feito em C# com .NET 10 e WPF.
 
@@ -10,7 +10,7 @@ Aplicativo nativo de Windows para jogar RPG de mesa online: chat com dados, fich
 
 ## Inspiração e créditos
 
-O Madcast é inspirado no [**Firecast**](https://firecast.app/pt_br/), do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você procura uma ferramenta completa, use o original.
+O Madfire é inspirado no [**Firecast**](https://firecast.app/pt_br/), do Grupo RRPG Firecast, um programa brasileiro para jogar RPG de mesa online. Se você procura uma ferramenta completa, use o original.
 
 Este projeto é independente: não tem vínculo com o Grupo RRPG Firecast nem aprovação dele. Não usa código, imagens ou servidores do Firecast e não se conecta às mesas dele. O nome e a marca Firecast pertencem aos seus donos. As funções foram estudadas pelo uso do programa e pela [documentação e API públicas de plugins](https://github.com/rrpgfirecast/firecast).
 
@@ -45,13 +45,13 @@ Ainda não há mapa de combate, conversa por voz, macros, YouTube, lista públic
 Requer Windows 10 ou 11 e o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-dotnet run --project src/Madcast.App
+dotnet run --project src/Madfire.App
 ```
 
 Para testar sozinho, abra um segundo jogador, com dados separados, e entre em `127.0.0.1:7777` (só neste computador o código da mesa é dispensado):
 
 ```powershell
-dotnet run --project src/Madcast.App --no-build -- --profile jogador
+dotnet run --project src/Madfire.App --no-build -- --profile jogador
 ```
 
 Testes:
@@ -76,7 +76,7 @@ dotnet test
 
 ## Jogar com outras pessoas
 
-1. O mestre marca **Aceitar jogadores de outros computadores**, define uma senha e abre a mesa. O Windows pode pedir para liberar o Madcast no firewall.
+1. O mestre marca **Aceitar jogadores de outros computadores**, define uma senha e abre a mesa. O Windows pode pedir para liberar o Madfire no firewall.
 2. Os jogadores entram com o endereço completo mostrado no topo da mesa, como `192.168.0.10:7777#ABCD-EFGH-JKMN-PQRS`.
 
 O código depois do `#` identifica a mesa e não muda. Com ele, o app confirma que está falando com a mesa certa. Envie o endereço por um canal em que você confie.
@@ -89,10 +89,10 @@ Isso funciona direto na mesma rede. Pela internet, use uma VPN como o [Tailscale
 
 | Projeto | Responsabilidade |
 | --- | --- |
-| `src/Madcast.Core` | Regras sem dependência de tela ou rede: dados, comandos, fichas, combate e contratos |
-| `src/Madcast.Server` | Mesa: permissões, SignalR, áudio por HTTP e SQLite |
-| `src/Madcast.App` | App WPF (MVVM), reprodução de som e cliente de rede |
-| `tests/Madcast.Tests` | Testes de regras, permissões, servidor real, mixagem e view models |
+| `src/Madfire.Core` | Regras sem dependência de tela ou rede: dados, comandos, fichas, combate e contratos |
+| `src/Madfire.Server` | Mesa: permissões, SignalR, áudio por HTTP e SQLite |
+| `src/Madfire.App` | App WPF (MVVM), reprodução de som e cliente de rede |
+| `tests/Madfire.Tests` | Testes de regras, permissões, servidor real, mixagem e view models |
 
 O servidor roda dentro do app do mestre, mas é um projeto separado para poder ser hospedado à parte no futuro. Toda permissão é decidida nele (`RoomService`); o app só esconde botões.
 
@@ -100,9 +100,9 @@ A conexão usa TLS com um certificado próprio de cada mesa, reconhecido pelo c�
 
 Rolar pela ficha de um personagem escondido não revela o nome dele: se for o mestre, só ele e o dono da ficha veem a rolagem; se for um jogador, todos veem, mas sem o nome.
 
-Para criar outro sistema de ficha, adicione um `SheetTemplate` em `src/Madcast.Core/Sheets/SheetTemplate.cs`. A tela é montada a partir dele.
+Para criar outro sistema de ficha, adicione um `SheetTemplate` em `src/Madfire.Core/Sheets/SheetTemplate.cs`. A tela é montada a partir dele.
 
-Os dados ficam em `%APPDATA%\Madcast`.
+Os dados ficam em `%APPDATA%\Madfire`.
 
 ## Licença
 
